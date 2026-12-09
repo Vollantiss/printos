@@ -1,23 +1,1263 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101114"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PrintOS"><title>PrintOS — рабочее пространство</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><style>
-:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--panel2:#202329;--line:#2c3037;--text:#f4f5f2;--muted:#9399a4;--accent:#d9fa88;--red:#ff9b94;--orange:#f5bc76;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:14px}button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button{border:0;background:none}a{color:var(--accent);text-decoration:none}.shell{min-height:100vh;display:grid;grid-template-columns:244px minmax(0,1fr)}aside{border-right:1px solid var(--line);padding:30px 18px;position:sticky;top:0;height:100dvh;display:flex;flex-direction:column}.brand{font-size:25px;font-weight:850;letter-spacing:-1.6px;display:flex;align-items:center;gap:10px;padding:0 10px 24px}.brandmark{width:32px;height:32px;border-radius:10px;background:var(--accent);color:#171a10;display:grid;place-items:center}.brand span{color:var(--accent)}.navlabel{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);padding:15px 12px 8px;font-weight:700}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;text-align:left;color:var(--muted);font-weight:550}.nav button.active{background:#292f23;color:var(--accent)}.nav button:hover{background:var(--panel2)}.asidebottom{margin-top:auto}.branch{border:1px solid var(--line);border-radius:12px;padding:13px;line-height:1.5}.branch small{color:var(--muted);display:block}.main{max-width:1450px;width:100%;margin:auto;padding:30px 38px 55px;min-width:0}.topbar{display:flex;align-items:center;gap:12px;margin-bottom:32px}.crumb{color:var(--muted);font-size:12px;flex:1}.search{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);padding:9px 13px;border-radius:10px;width:245px;color:var(--muted)}.search input{padding:0;border:0;background:none;min-width:0;width:100%;color:var(--text);outline:none}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;border-radius:10px;font-weight:700;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}.btn.primary{background:var(--accent);color:#161a10;border-color:var(--accent)}.btn:hover{filter:brightness(1.12)}.btn.danger{color:var(--red)}.icon{width:19px;height:19px;flex-shrink:0;vertical-align:middle}.headline{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:22px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.7px;color:var(--muted);font-weight:700;margin-bottom:9px}h1{font-size:clamp(28px,4vw,39px);letter-spacing:-1.7px;line-height:1.1;margin:0 0 7px;font-weight:760}h2{font-size:17px;margin:0;letter-spacing:-.3px}p{margin:0;color:var(--muted);line-height:1.6}.demo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid #3b4731;background:#20291d;border-radius:10px;margin-bottom:22px;font-size:12px;color:#c6d6b3}.demo button{font-weight:700;color:var(--accent);text-align:right}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px;min-width:0}.stat .slabel{color:var(--muted);font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px}.stat .value{font-size:clamp(19px,2.4vw,29px);font-weight:750;letter-spacing:-1.2px;margin:15px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}.stat.accent{background:var(--accent);color:#191e13;border-color:var(--accent)}.stat.accent .slabel,.stat.accent .hint{color:#4d5c34}.hint{font-size:11px;color:var(--muted)}.dashboardrow{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:15px;margin-bottom:15px}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.tag{font-size:11px;border-radius:6px;background:var(--panel2);color:var(--muted);padding:4px 8px;white-space:nowrap}.tag.warn{color:var(--orange);background:#352c21}.tag.good{color:var(--accent);background:#2b3520}.chart{display:flex;height:178px;align-items:flex-end;gap:12px;padding-top:10px}.barcol{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:7px}.barwrap{width:100%;height:100%;display:flex;align-items:flex-end;background:repeating-linear-gradient(to top,transparent 0,transparent 35px,#282b31 35px,#282b31 36px);border-bottom:1px solid var(--line)}.bar{width:65%;max-width:44px;margin:0 auto;border-radius:5px 5px 0 0;background:#536944;min-height:3px}.bar.today{background:var(--accent)}.barlabel{color:var(--muted);font-size:10px;white-space:nowrap}.lineitem{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.lineitem:last-child{border:0;padding-bottom:0}.tileicon{width:35px;height:35px;display:grid;place-items:center;background:var(--panel2);border-radius:10px;color:var(--accent);flex-shrink:0}.lineitem .body{flex:1;min-width:0}.lineitem strong,.entitytitle{display:block;overflow-wrap:anywhere;font-weight:650}.sub{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.4;overflow-wrap:anywhere}.linkbtn{color:var(--accent);font-size:12px;font-weight:650}.sectiongrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.sectioncard{display:flex;gap:12px;align-items:center;text-align:left;padding:15px}.sectioncard:hover{border-color:#5b6d49}.sectioncard .body{flex:1;min-width:0}.sectioncard strong{display:block}.tablewrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;min-width:570px;text-align:left}.table th{font-size:11px;letter-spacing:.3px;color:var(--muted);font-weight:650;padding:9px 12px 12px;border-bottom:1px solid var(--line)}.table td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:middle}.table tr:last-child td{border-bottom:0}.actions{display:flex;gap:4px;justify-content:flex-end}.ibtn{border-radius:7px;padding:7px;color:var(--muted);display:inline-flex}.ibtn:hover{background:var(--panel2);color:var(--text)}.recordgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.record .cardhead{margin-bottom:13px;align-items:flex-start}.record p{white-space:pre-wrap;overflow-wrap:anywhere}.record .actions{margin-top:13px;justify-content:flex-start}.positive{color:var(--accent)}.negative{color:var(--red)}.empty{text-align:center;padding:35px;color:var(--muted);line-height:1.7}.field{display:grid;gap:7px;margin:13px 0}.field label{color:var(--muted);font-size:12px;font-weight:650}.field input,.field select,.field textarea,select.month{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:11px;width:100%;min-width:0}.field textarea{min-height:85px;resize:vertical}.month{width:auto!important;padding:8px 10px!important}.modalback{position:fixed;inset:0;background:#000a;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;width:100%;max-width:460px;max-height:90dvh;overflow:auto;box-shadow:0 15px 60px #0008}.modalfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}.modalback[hidden]{display:none}.mobilebar{display:none}.toast{position:fixed;bottom:25px;right:25px;border:1px solid #536944;background:#27331f;color:var(--accent);padding:13px 18px;border-radius:10px;z-index:20;box-shadow:0 8px 25px #0006;max-width:calc(100vw - 32px)}.toast[hidden]{display:none}.settingsgrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.settingsgrid .btn{margin-top:12px}.filterbar{display:flex;gap:9px;align-items:center;margin-bottom:16px;flex-wrap:wrap}.filterbar .btn.active{border-color:var(--accent);color:var(--accent)}.mobilebrand{display:none}.searchresults{display:grid;gap:8px}.searchresult{text-align:left;width:100%;display:flex;align-items:center;gap:12px}.searchresult .body{flex:1}.notice{font-size:12px;line-height:1.5;color:var(--muted);margin-top:12px}.statusdot{display:inline-block;width:7px;height:7px;background:var(--accent);border-radius:50%;margin-right:5px}.preserve{white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:1050px){.main{padding:24px}.shell{grid-template-columns:200px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.recordgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sectiongrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:720px){.shell{display:block}aside{display:none}.main{padding:18px 14px calc(88px + env(safe-area-inset-bottom));}.topbar{margin-bottom:22px;gap:8px;flex-wrap:wrap}.mobilebrand{display:flex;align-items:center;font-size:20px;font-weight:800;letter-spacing:-1px;flex:1}.mobilebrand span{color:var(--accent)}.crumb{display:none}.search{width:100%;order:3}.topbar>.btn{padding:9px 12px}.headline{align-items:flex-start}.headline .month{max-width:130px;font-size:12px}.card{padding:14px;border-radius:13px}.stats{gap:9px;margin-bottom:10px}.stat .value{font-size:22px;letter-spacing:-.8px;margin:11px 0 5px}.stat .slabel{font-size:11px}.dashboardrow{grid-template-columns:1fr;gap:10px;margin-bottom:10px}.sectiongrid{gap:9px}.sectioncard{padding:12px;gap:9px}.sectioncard .tileicon{width:30px;height:30px}.sectioncard .sub{font-size:11px}.recordgrid,.settingsgrid{grid-template-columns:1fr;gap:10px}.mobilebar{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;align-items:center;background:#17191eeb;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 3px calc(8px + env(safe-area-inset-bottom))}.mobilebar button{display:grid;gap:4px;justify-items:center;font-size:10px;color:var(--muted);padding:4px}.mobilebar button.active{color:var(--accent)}.mobilebar .icon{width:21px;height:21px}.toast{bottom:83px;right:14px}.demo{font-size:11px}.tablewrap{margin:0 -8px}.table{min-width:500px}.table td,.table th{padding:12px 8px}.chart{height:150px}.modalback{align-items:flex-end;padding:10px}.modal{max-height:85dvh;margin-bottom:env(safe-area-inset-bottom)}}
-.main:has(.home-stats){align-self:start;margin:0 auto}.home-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.home-stats .stat{padding:24px}.home-stats .value{font-size:clamp(24px,3.8vw,42px);margin:18px 0 8px;white-space:normal;overflow-wrap:anywhere}.home-stats .hint{text-transform:capitalize}@media(max-width:720px){.home-stats{gap:10px}.home-stats .stat{padding:14px}.home-stats .value{font-size:clamp(20px,5.7vw,32px);margin:14px 0 6px}.home-stats .slabel{align-items:flex-start}.mobilebar button{font-size:10px;min-width:0}.mobilebar button[data-go="suppliers"]{padding-inline:1px}}
-
-.home-flow{display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
-.home-flow .home-stats{padding:0;margin:0;gap:0}
-.home-flow .home-stats .card{background:none;border:0;border-radius:0}
-.home-flow .home-stats .stat+.stat{border-left:1px solid var(--line)}
-@media(max-width:720px){
-.home-flow{gap:12px}
-.home-flow .home-stats{grid-template-columns:minmax(0,1fr)}
-.home-flow .home-stats .stat+.stat{border-left:0;border-top:1px solid var(--line)}
-.home-flow .home-stats .value{margin:8px 0 4px}
-.home-flow .sectiongrid{grid-template-columns:minmax(0,1fr)}
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PrintOS">
+<title>PrintOS — рабочее пространство</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101114; --panel: #191b20; --panel2: #202329; --line: #2c3037;
+  --text: #f4f5f2; --muted: #9399a4; --accent: #d9fa88; --red: #ff9b94; --orange: #f5bc76;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-.supplier-callable{position:relative;isolation:isolate}.supplier-call{display:inline-flex;align-items:center;gap:6px;color:var(--accent);margin-top:10px;overflow-wrap:anywhere}.supplier-call::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;cursor:pointer}.supplier-call:focus-visible::after{outline:2px solid var(--accent);outline-offset:2px}.supplier-callable .actions .ibtn{position:relative;z-index:2}
-</style></head><body><div class="shell"><aside><div class="brand"><div class="brandmark" id="brandmark"></div><div>Print<span>OS</span></div></div><div class="navlabel">Рабочее пространство</div><nav id="nav" class="nav"></nav><div class="asidebottom"><div class="navlabel">Система</div><nav id="settingsNav" class="nav"></nav><div class="branch" style="margin-top:15px"><span class="statusdot"></span><strong>Распечаточка</strong><small id="branchlabel"></small><small>Локальный режим · v0.2</small></div></div></aside><main class="main"><header class="topbar"><div class="mobilebrand">Print<span>OS</span></div><div class="crumb">Рабочее пространство / <span id="crumb"></span></div><label class="search" id="searchbox"></label><button class="btn primary" id="quick"></button></header><div id="content"></div></main></div><nav class="mobilebar" id="mobilebar"></nav><div class="modalback" id="modalback" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="modal"></div></div><div class="toast" id="toast" role="status" hidden></div><input type="file" accept="application/json,.json" id="importfile" hidden><script>
-(()=>{'use strict';
-const paths={home:'<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-8h6v8"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18m-5 5h2"/>',box:'<path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m5 9v-2a6 6 0 0 0-4-5"/>',check:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="m8 13 3 3 5-6M9 4V2h6v2"/>',printer:'<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/><path d="M18 12h.01"/>',note:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4h5"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m10 3-1 3-3 1-3 3 2 2-1 3 3 3 3-1 2 4 3-2 1-3 3-1 2-3-2-2 1-3-3-3-3 1-2-3z"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',arrow:'<path d="m9 6 6 6-6 6"/>',trend:'<path d="m3 17 6-6 4 4 8-8m-5 0h5v5"/>',down:'<path d="m3 7 6 6 4-4 8 8m-5 0h5v-5"/>',edit:'<path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/>',trash:'<path d="M3 6h18m-15 0 1 15h10l1-15M9 6V3h6v3m-5 7v4m4-4v4"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',phone:'<path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2z"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',checkmark:'<path d="m5 12 4 4L19 6"/>'};const icon=n=>`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[n]||paths.note}</svg>`;const $=s=>document.querySelector(s);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const date=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const today=date();const shift=n=>{let d=new Date();d.setDate(d.getDate()+n);return date(d)};const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(n)||0)+' ₽';const datefmt=d=>d?d.split('-').reverse().join('.'):'—';const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);const key='printos.v1';const modules={home:['Главная','home'],finance:['Финансы','wallet'],stock:['Склад','box'],suppliers:['Поставщики','users'],tasks:['Задачи','check'],equipment:['Оборудование','printer'],notes:['База знаний','note'],settings:['Настройки','settings']};const types=['finance','stock','suppliers','tasks','equipment','notes'];const fresh=()=>({version:1,demo:false,branch:'Моя типография',finance:[],stock:[],suppliers:[],tasks:[],equipment:[],notes:[]});const demo=()=>({...fresh(),demo:true,finance:[{date:today,type:'income',amount:12450,category:'Выручка',note:'Дневная касса'},{date:shift(-1),type:'income',amount:18300,category:'Выручка',note:''},{date:shift(-2),type:'income',amount:9800,category:'Выручка',note:''},{date:shift(-3),type:'income',amount:15600,category:'Выручка',note:''},{date:today,type:'expense',amount:3200,category:'Материалы',note:'Бумага'}].map(x=>({...x,id:id()})),stock:[['Бумага мелованная 300 г/м²','пачка',2,3],['Бумага A4 80 г/м²','пачка',12,5],['Плёнка для ламинации A4','упак.',1,2],['Тонер Black','шт.',4,1]].map(([name,unit,qty,min])=>({id:id(),name,unit,qty,min,note:''})),suppliers:[{id:id(),name:'Демо-поставщик бумаги',phone:'',category:'Бумага и картон',note:'Пример карточки поставщика'}],tasks:[{id:id(),name:'Заказать мелованную бумагу',due:today,status:'open',note:''},{id:id(),name:'Проверить остатки плёнки',due:shift(1),status:'open',note:''}],equipment:[{id:id(),name:'Демо: печатная машина',status:'Работает',service:'',note:'Цветная цифровая печать (пример)'}],notes:[{id:id(),name:'Требования к макету',category:'Печать',note:'Размер в размер, вылеты по 2 мм с каждой стороны.'}]});let db;try{const raw=localStorage.getItem(key);db=raw?JSON.parse(raw):demo();if(!raw)localStorage.setItem(key,JSON.stringify(db))}catch(e){db=demo()}let homeDay='',page='home',month=date().slice(0,7),query='',filter='all',timer;function save(){try{localStorage.setItem(key,JSON.stringify(db));return true}catch(e){notify('Не удалось сохранить данные. Экспортируйте резервную копию.');return false}}function notify(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,3200)}function go(p){page=p;query='';filter='all';$('#search').value='';render();window.scrollTo({top:0,behavior:'instant'})}function nav(){let item=(k)=>`<button data-go="${k}" class="${page===k&&!query?'active':''}">${icon(modules[k][1])}${modules[k][0]}</button>`;$('#nav').innerHTML=Object.keys(modules).slice(0,7).map(item).join('');$('#settingsNav').innerHTML=item('settings');$('#mobilebar').innerHTML=['home','suppliers','stock','tasks','settings'].map((k,i)=>`<button data-go="${k}" class="${page===k&&!query?'active':''}">${icon(i===4?'more':modules[k][1])}${['Главная','Поставщики','Склад','Задачи','Ещё'][i]}</button>`).join('');$('#crumb').textContent=query?'Поиск':modules[page][0];$('#branchlabel').textContent=db.branch;$('#quick').innerHTML=icon('plus')+'Запись'}function heading(t,sub,extra=''){return `<div class="headline"><div><div class="eyebrow">PrintOS / ${esc(db.branch)}</div><h1>${t}</h1><p>${sub}</p></div>${extra}</div>`}function empty(t='Пока ничего нет. Добавьте первую запись.') {return `<div class="empty">${t}</div>`}function monthpick(){let opts=new Set([month,date().slice(0,7),...db.finance.map(x=>x.date.slice(0,7))]);for(let i=1;i<=12;i++){let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);opts.add(date(d).slice(0,7))}return `<select class="month" id="month" aria-label="Месяц">${[...opts].sort().reverse().map(m=>`<option value="${esc(m)}" ${month===m?'selected':''}>${new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric'}).format(new Date(m+'-01T12:00:00'))}</option>`).join('')}</select>`}function sums(){const current=date();const rows=db.finance.filter(x=>x.date.startsWith(month));let income=0,expense=0;rows.forEach(x=>x.type==='income'?income+=+x.amount:expense+=+x.amount);return{income,expense,today:db.finance.filter(x=>x.date===current&&x.type==='income').reduce((s,x)=>s+ +x.amount,0)}}const low=()=>db.stock.filter(x=>+x.qty<=+x.min);const openTasks=()=>db.tasks.filter(x=>x.status!=='done');function stat(t,v,i,sub,accent=false){return `<div class="card stat ${accent?'accent':''}"><div class="slabel">${t}${icon(i)}</div><div class="value">${v}</div><div class="hint">${sub}</div></div>`}function stats(){let s=sums();return `<div class="stats">${stat('Выручка за месяц',money(s.income),'trend','Все поступления',true)}${stat('Расходы',money(s.expense),'down','За выбранный месяц')}${stat('Доходы − расходы',money(s.income-s.expense),'wallet','Не бухгалтерская прибыль')}${stat('Выручка сегодня',money(s.today),'check','За текущий день')}</div>`}function home(){const current=date();homeDay=current;const currentMonth=current.slice(0,7);const incomes=db.finance.filter(x=>x.type==='income');const monthRevenue=incomes.filter(x=>x.date.startsWith(currentMonth)).reduce((sum,x)=>sum+ +x.amount,0);const dayRevenue=incomes.filter(x=>x.date===current).reduce((sum,x)=>sum+ +x.amount,0);const monthLabel=new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric'}).format(new Date(currentMonth+'-01T12:00:00'));const dayLabel=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(new Date(current+'T12:00:00'));const incomeByDate=new Map();for(const x of incomes)incomeByDate.set(x.date,(incomeByDate.get(x.date)||0)+Number(x.amount));const days=Array.from({length:7},(_,i)=>shift(i-6));const values=days.map(d=>incomeByDate.get(d)||0);const max=Math.max(1,...values);return heading('Главная',db.demo?'Демонстрационные данные · очистка в настройках':'')+`<div class="home-flow"><div class="card stats home-stats">${stat('Выручка за месяц',money(monthRevenue),'trend',monthLabel,true)}${stat('Выручка за день',money(dayRevenue),'check',dayLabel)}</div><section class="card"><div class="cardhead"><h2>Динамика выручки</h2><span class="tag">Последние 7 дней</span></div><div class="chart">${days.map((d,i)=>`<div class="barcol" title="${datefmt(d)}: ${money(values[i])}"><div class="barwrap"><div class="bar ${i===6?'today':''}" style="height:${Math.max(2,values[i]/max*100)}%"></div></div><span class="barlabel">${d.slice(8)}.${d.slice(5,7)}</span></div>`).join('')}</div></section><div class="card"><div class="cardhead"><h2>Нужно пополнить</h2><span class="tag warn">${low().length} поз.</span></div>${low().slice(0,4).map(x=>`<div class="lineitem"><div class="tileicon">${icon('box')}</div><div class="body"><strong>${esc(x.name)}</strong><div class="sub">Остаток: ${esc(x.qty)} ${esc(x.unit)}</div></div><span class="tag warn">Мин. ${esc(x.min)}</span></div>`).join('')||empty('Запасы в норме')}<div style="margin-top:15px"><button class="linkbtn" data-go="stock">Открыть склад →</button></div></div><div class="card"><div class="cardhead"><h2>Задачи</h2><button class="linkbtn" data-go="tasks">Все →</button></div>${openTasks().slice(0,3).map(x=>`<div class="lineitem"><button class="ibtn" data-done="${esc(x.id)}" aria-label="Выполнить">${icon('check')}</button><div class="body"><strong>${esc(x.name)}</strong><div class="sub">${x.due?'До '+datefmt(x.due):'Без срока'}</div></div></div>`).join('')||empty('Нет активных задач')}</div><section aria-label="Быстрый доступ"><div class="cardhead" style="margin-bottom:12px"><h2>Быстрый доступ</h2></div><div class="sectiongrid">${types.filter(k=>k!=='finance').map(k=>`<button class="card sectioncard" data-go="${k}"><span class="tileicon">${icon(modules[k][1])}</span><span class="body"><strong>${modules[k][0]}</strong><span class="sub">${db[k].length} записей</span></span>${icon('arrow')}</button>`).join('')}</div></section></div>`}function actions(k,x){return `<div class="actions">${k==='tasks'?`<button class="ibtn" data-done="${esc(x.id)}" aria-label="Переключить статус">${icon('checkmark')}</button>`:''}<button class="ibtn" data-edit="${k}:${esc(x.id)}" aria-label="Редактировать">${icon('edit')}</button><button class="ibtn" data-delete="${k}:${esc(x.id)}" aria-label="Удалить">${icon('trash')}</button></div>`}function table(headers,rows){return `<div class="card tablewrap"><table class="table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${rows.join('')}</tbody></table>${rows.length?'':empty()}</div>`}function filters(vals){return `<div class="filterbar">${vals.map(([v,t])=>`<button class="btn ${filter===v?'active':''}" data-filter="${v}">${t}</button>`).join('')}</div>`}function finance(){let rows=db.finance.filter(x=>x.date.startsWith(month)&&(filter==='all'||x.type===filter)).sort((a,b)=>b.date.localeCompare(a.date));return heading('Финансы','Учёт выручки и расходов.',monthpick())+stats()+filters([['all','Все'],['income','Поступления'],['expense','Расходы']])+table(['Дата','Категория','Описание','Сумма'],rows.map(x=>`<tr><td>${datefmt(x.date)}</td><td>${esc(x.category)}</td><td class="sub">${esc(x.note)||'—'}</td><td class="${x.type==='income'?'positive':'negative'}" style="white-space:nowrap">${x.type==='income'?'+':'−'}${money(x.amount)}</td><td>${actions('finance',x)}</td></tr>`))}function stock(){let rows=db.stock.filter(x=>filter!=='low'||+x.qty<=+x.min);return heading('Склад','Контролируйте материалы и минимальные остатки.',`<button class="btn primary" data-add="stock">${icon('plus')} Материал</button>`)+filters([['all','Все материалы'],['low',`Заканчиваются (${low().length})`]])+table(['Материал','Остаток','Минимум','Статус'],rows.map(x=>`<tr><td><strong>${esc(x.name)}</strong><div class="sub">${esc(x.note)}</div></td><td>${esc(x.qty)} ${esc(x.unit)}</td><td>${esc(x.min)} ${esc(x.unit)}</td><td><span class="tag ${+x.qty<=+x.min?'warn':'good'}">${+x.qty<=+x.min?'Пополнить':'В норме'}</span></td><td>${actions('stock',x)}</td></tr>`))}function supplierDialNumber(value){const raw=String(value??'').trim();const digits=raw.replace(/[^\d]/g,'');if(digits.length<3||digits.length>15)return '';return (raw.startsWith('+')?'+':'')+digits}function records(k){let info={suppliers:['Поставщики','Контакты, специализация и условия закупок.','Поставщик'],tasks:['Задачи','Сроки и рабочие дела.','Задача'],equipment:['Оборудование','Состояние машин и обслуживание.','Устройство'],notes:['База знаний','Инструкции, настройки и полезные заметки.','Заметка']}[k];let rows=db[k].filter(x=>k!=='tasks'||filter==='all'||x.status===filter);return heading(info[0],info[1],`<button class="btn primary" data-add="${k}">${icon('plus')} ${info[2]}</button>`)+(k==='tasks'?filters([['all','Все'],['open','В работе'],['done','Готово']]):'')+`<div class="recordgrid">${rows.map(x=>{const phone=k==='suppliers'?supplierDialNumber(x.phone):'';return `<article class="card record${phone?' supplier-callable':''}"><div class="cardhead"><div class="tileicon">${icon(modules[k][1])}</div><span class="tag ${x.status==='done'?'good':''}">${esc(k==='tasks'?(x.status==='done'?'Готово':'В работе'):x.category||x.status||'Запись')}</span></div><h2 class="entitytitle">${esc(x.name)}</h2>${phone?`<a class="supplier-call" href="tel:${esc(phone)}" aria-label="Позвонить: ${esc(x.name)}, ${esc(x.phone)}">${icon('phone')} ${esc(x.phone)}</a>`:x.phone?`<div class="sub" style="margin-top:10px">${esc(x.phone)}</div>`:''}${x.due?`<div class="sub">Срок: ${datefmt(x.due)}</div>`:''}${x.service?`<div class="sub">Следующее ТО: ${datefmt(x.service)}</div>`:''}${x.note?`<p style="margin-top:12px">${esc(x.note)}</p>`:''}${actions(k,x)}</article>`}).join('')}</div>${rows.length?'':`<div class="card">${empty()}</div>`}`}
-function settings(){return heading('Настройки','Управление рабочим пространством и данными.')+`<div class="sectiongrid" style="margin-bottom:15px">${types.map(k=>`<button class="card sectioncard" data-go="${k}"><span class="tileicon">${icon(modules[k][1])}</span><span class="body"><strong>${modules[k][0]}</strong><span class="sub">${db[k].length} записей</span></span>${icon('arrow')}</button>`).join('')}</div><div class="settingsgrid"><div class="card"><h2>Филиал</h2><p>Название или адрес точки.</p><div class="field"><label for="branch">Адрес</label><input id="branch" value="${esc(db.branch)}" maxlength="120"></div><button class="btn primary" data-act="branch">Сохранить</button></div><div class="card"><h2>Резервная копия</h2><p>Все данные сохраняются в браузере этого устройства. Экспортируйте их регулярно.</p><button class="btn" data-act="export">${icon('download')} Экспорт JSON</button> <button class="btn" data-act="import">Импорт</button><div class="notice">Импорт заменит текущие данные. Синхронизация между устройствами в этой версии отсутствует.</div></div><div class="card"><h2>Установка PWA</h2><p>После размещения на HTTPS: на iPhone откройте приложение в Safari → Поделиться → На экран «Домой». На компьютере используйте меню установки в браузере.</p><div class="notice">При первом запуске требуется интернет; после установки сервис-воркера основные функции доступны офлайн.</div></div><div class="card"><h2>Данные</h2><p>${db.demo?'Сейчас активен демонстрационный режим.':'Вы работаете со своими данными.'}</p><button class="btn danger" data-act="start">Очистить все данные</button> <button class="btn" data-act="demo">Загрузить демо</button></div></div>`}function searchResults(){let q=query.toLocaleLowerCase('ru').trim();let rows=types.flatMap(k=>db[k].filter(x=>Object.entries(x).some(([a,v])=>a!=='id'&&String(v).toLocaleLowerCase('ru').includes(q))).map(x=>({k,x})));return heading('Поиск',`Найдено записей: ${rows.length}`)+`<div class="searchresults">${rows.map(({k,x})=>`<button class="card searchresult" data-edit="${k}:${esc(x.id)}"><div class="tileicon">${icon(modules[k][1])}</div><div class="body"><strong>${esc(x.name||x.category)}</strong><div class="sub">${modules[k][0]} · ${esc(x.note||x.phone||(k==='finance'?money(x.amount):''))}</div></div>${icon('arrow')}</button>`).join('')||empty('Ничего не найдено.')}</div>`}function render(){nav();$('#content').innerHTML=query.trim()?searchResults():page==='home'?home():page==='finance'?finance():page==='stock'?stock():page==='settings'?settings():records(page)}
-const fields={finance:[['type','Тип','select',[['income','Поступление'],['expense','Расход']]],['date','Дата','date'],['amount','Сумма, ₽','number'],['category','Категория','text'],['note','Комментарий','textarea']],stock:[['name','Материал','text'],['unit','Единица измерения','text'],['qty','Остаток','number'],['min','Минимальный остаток','number'],['note','Примечание','textarea']],suppliers:[['name','Название / имя','text'],['phone','Телефон','tel'],['category','Что поставляет','text'],['note','Условия, цены, ссылки','textarea']],tasks:[['name','Задача','text'],['due','Срок','date'],['status','Статус','select',[['open','В работе'],['done','Готово']]],['note','Описание','textarea']],equipment:[['name','Название оборудования','text'],['status','Состояние','select',[['Работает','Работает'],['Требует ТО','Требует ТО'],['Ремонт','Ремонт']]],['service','Следующее ТО','date'],['note','Настройки, неисправности, история','textarea']],notes:[['name','Заголовок','text'],['category','Категория','text'],['note','Содержание','textarea']]};const defaults={finance:{type:'income',category:'Выручка',amount:'',note:''},stock:{unit:'пачка',qty:0,min:0},tasks:{status:'open'},equipment:{status:'Работает'}};const singular={finance:'операция',stock:'материал',suppliers:'поставщик',tasks:'задача',equipment:'оборудование',notes:'заметка'};function showModal(html){$('#modal').innerHTML=html;$('#modalback').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#modal input:not([type=date])')?.focus(),50)}function closeModal(){$('#modalback').hidden=true;document.body.style.overflow=''}function modalHeader(t){return `<div class="cardhead"><h2 id="modal-title">${t}</h2><button class="ibtn" data-act="close" aria-label="Закрыть">${icon('close')}</button></div>`}function quick(){showModal(modalHeader('Быстрая запись')+`<p style="margin-bottom:14px">Что хотите добавить?</p><div class="searchresults">${types.map(k=>`<button class="card sectioncard" data-add="${k}"><span class="tileicon">${icon(modules[k][1])}</span><span class="body"><strong>${modules[k][0]}</strong></span>${icon('arrow')}</button>`).join('')}</div>`)}function edit(k,rid){let old=rid?db[k].find(x=>x.id===rid):null;if(rid&&!old)return;let x=old||{...defaults[k]};if(!old&&k==='finance')x.date=date();if(!old&&k==='tasks')x.due=date();let required=['name','amount','category','type','qty','min','unit','status'];showModal(modalHeader(`${old?'Редактировать':'Новая запись'} · ${singular[k]}`)+`<form id="recordform">${fields[k].map(([n,l,t,opts])=>{let v=esc(x[n]??'');let req=(required.includes(n)&&!(n==='category'&&k!=='finance'))||(n==='date'&&k==='finance');let attrs=`name="${n}" id="f-${n}" ${req?'required':''}`;return `<div class="field"><label for="f-${n}">${l}</label>${t==='textarea'?`<textarea ${attrs} maxlength="10000">${v}</textarea>`:t==='select'?`<select ${attrs}>${opts.map(([a,b])=>`<option value="${esc(a)}" ${String(x[n])===a?'selected':''}>${esc(b)}</option>`).join('')}</select>`:`<input ${attrs} type="${t}" value="${v}" ${t==='number'?`min="${n==='amount'?0.01:0}" max="999999999" step="0.01" inputmode="decimal"`:'maxlength="250"'}>`}</div>`}).join('')}<div class="modalfoot"><button type="button" class="btn" data-act="close">Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form>`);let f=$('#recordform');if(k==='finance'&&!old)f.elements.type.addEventListener('change',()=>{f.elements.category.value=f.elements.type.value==='income'?'Выручка':'Материалы'});f.onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(f));for(let [n,,t] of fields[k]){if(t==='number')data[n]=Number(data[n]);else data[n]=String(data[n]).trim()}if(fields[k].some(([n])=>n==='name')&&!data.name){notify('Укажите название');return}if(k==='finance'&&!data.category){notify('Укажите категорию');return}if(old){Object.assign(old,data)}else db[k].unshift({id:id(),...data});let ok=save();closeModal();if(k==='finance'&&!query)month=data.date.slice(0,7);render();if(ok)notify('Запись сохранена')}}function exportData(){let a=document.createElement('a');let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});let url=URL.createObjectURL(blob);a.href=url;a.download='printos-backup-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);notify('Резервная копия подготовлена')}function validImport(x){if(!x||x.version!==1||typeof x.branch!=='string'||typeof x.demo!=='boolean')return false;return types.every(k=>Array.isArray(x[k])&&x[k].length<=50000&&x[k].every(r=>r&&typeof r.id==='string'&&/^[\w-]+$/.test(r.id)&&fields[k].every(([n,,t,opts])=>t==='number'?typeof r[n]==='number'&&Number.isFinite(r[n])&&r[n]>=0:typeof r[n]==='string'&&(t!=='select'||opts.some(([a])=>a===r[n]))&&(t!=='date'||r[n]===''&&n!=='date'||/^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(r[n])))))}$('#brandmark').innerHTML=icon('printer');$('#searchbox').innerHTML=icon('search')+'<input id="search" type="search" placeholder="Поиск по всем данным" aria-label="Поиск">';$('#search').addEventListener('input',e=>{query=e.target.value;render()});$('#quick').onclick=quick;$('#modalback').addEventListener('click',e=>{if(e.target===$('#modalback'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});document.addEventListener('change',e=>{if(e.target.id==='month'){month=e.target.value;render()}});document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.go)go(d.go);if(d.add)edit(d.add);if(d.edit){let[k,r]=d.edit.split(':');edit(k,r)}if(d.delete){let[k,r]=d.delete.split(':');if(confirm('Удалить эту запись?')){db[k]=db[k].filter(x=>x.id!==r);let ok=save();render();if(ok)notify('Запись удалена')}}if(d.done){let x=db.tasks.find(x=>x.id===d.done);if(x){x.status=x.status==='done'?'open':'done';let ok=save();render();if(ok)notify(x.status==='done'?'Задача выполнена':'Задача возвращена в работу')}}if(d.filter){filter=d.filter;render()}if(d.act==='close')closeModal();if(d.act==='branch'){let s=$('#branch').value.trim();if(s){db.branch=s;let ok=save();render();if(ok)notify('Адрес сохранён')}}if(d.act==='start'&&confirm('Очистить все записи и начать с нуля?')){let branch=db.branch;db=fresh();db.branch=branch;save();go('home')}if(d.act==='demo'&&confirm('Заменить текущие записи демонстрационными?')){db=demo();save();go('home')}if(d.act==='export')exportData();if(d.act==='import')$('#importfile').click()});$('#importfile').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let x=JSON.parse(await f.text());if(!validImport(x))throw Error('format');if(confirm('Заменить все текущие записи данными из резервной копии?')){db=x;let ok=save();go('home');if(ok)notify('Данные восстановлены')}}catch(err){notify('Некорректный файл резервной копии')}finally{e.target.value=''}};function refreshHomeDate(){if(document.visibilityState==='visible'&&page==='home'&&!query.trim()&&date()!==homeDay)render()}document.addEventListener('visibilitychange',refreshHomeDate);window.addEventListener('pageshow',refreshHomeDate);window.addEventListener('focus',refreshHomeDate);setInterval(refreshHomeDate,15000);render();if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
-})();</script></body></html>
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px }
+button, input, select, textarea { font: inherit }
+button { cursor: pointer; color: inherit; border: 0; background: none }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+a { color: var(--accent); text-decoration: none }
+
+.shell { min-height: 100vh; display: grid; grid-template-columns: 244px minmax(0, 1fr) }
+aside { border-right: 1px solid var(--line); padding: 30px 18px; position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; overflow-y: auto }
+.brand { font-size: 25px; font-weight: 850; letter-spacing: -1.6px; display: flex; align-items: center; gap: 10px; padding: 0 10px 24px }
+.brandmark { width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: #171a10; display: grid; place-items: center }
+.brand span { color: var(--accent) }
+.navlabel { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); padding: 15px 12px 8px; font-weight: 700 }
+.nav { display: grid; gap: 5px }
+.nav button { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; text-align: left; color: var(--muted); font-weight: 550 }
+.nav button.active { background: #292f23; color: var(--accent) }
+.nav button:hover { background: var(--panel2) }
+.asidebottom { margin-top: auto }
+.branch { border: 1px solid var(--line); border-radius: 12px; padding: 13px; line-height: 1.5 }
+.branch strong { overflow-wrap: anywhere }
+.branch small { color: var(--muted); display: block }
+
+.main { max-width: 1450px; width: 100%; margin: 0 auto; padding: 30px 38px 55px; min-width: 0; align-self: start }
+.topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 32px }
+.crumb { color: var(--muted); font-size: 12px; flex: 1 }
+.search { display: flex; align-items: center; gap: 9px; background: var(--panel); border: 1px solid var(--line); padding: 9px 13px; border-radius: 10px; width: 245px; color: var(--muted) }
+.search input { padding: 0; border: 0; background: none; min-width: 0; width: 100%; color: var(--text); outline: none }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 15px; border-radius: 10px; font-weight: 700; background: var(--panel2); border: 1px solid var(--line); white-space: nowrap }
+.btn.primary { background: var(--accent); color: #161a10; border-color: var(--accent) }
+.btn:hover { filter: brightness(1.12) }
+.btn.danger { color: var(--red) }
+.icon { width: 19px; height: 19px; flex-shrink: 0; vertical-align: middle }
+
+.headline { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 22px }
+.headactions, .btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 1.7px; color: var(--muted); font-weight: 700; margin-bottom: 9px }
+h1 { font-size: clamp(28px, 4vw, 39px); letter-spacing: -1.7px; line-height: 1.1; margin: 0 0 7px; font-weight: 760 }
+h2 { font-size: 17px; margin: 0; letter-spacing: -.3px }
+h3 { font-size: 15px; margin: 0 0 4px }
+p { margin: 0; color: var(--muted); line-height: 1.6 }
+
+.demo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid #3b4731; background: #20291d; border-radius: 10px; margin-bottom: 15px; font-size: 12px; color: #c6d6b3 }
+.demo.warn { border-color: #5a4630; background: #2e261c; color: #ecd3ad }
+.demo button { font-weight: 700; color: var(--accent); text-align: right; flex-shrink: 0 }
+.demo.warn button { color: var(--orange) }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 15px }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 15px; padding: 19px; min-width: 0 }
+.stat .slabel { color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px }
+.stat .value { font-size: clamp(19px, 2.4vw, 29px); font-weight: 750; letter-spacing: -1.2px; margin: 15px 0 6px; white-space: nowrap; font-variant-numeric: tabular-nums }
+.stat.accent { background: var(--accent); color: #191e13; border-color: var(--accent) }
+.stat.accent .slabel, .stat.accent .hint { color: #4d5c34 }
+.hint { font-size: 11px; color: var(--muted); line-height: 1.45 }
+
+.cardhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px }
+.tag { font-size: 11px; border-radius: 6px; background: var(--panel2); color: var(--muted); padding: 4px 8px; white-space: nowrap }
+.tag.warn { color: var(--orange); background: #352c21 }
+.tag.good { color: var(--accent); background: #2b3520 }
+.tag.bad { color: var(--red); background: #3a2423 }
+
+.chart { display: flex; height: 178px; align-items: flex-end; gap: 12px; padding-top: 10px }
+.barcol { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 7px }
+.barwrap { width: 100%; height: 100%; display: flex; align-items: flex-end; background: repeating-linear-gradient(to top, transparent 0, transparent 35px, #282b31 35px, #282b31 36px); border-bottom: 1px solid var(--line) }
+.bar { width: 65%; max-width: 44px; margin: 0 auto; border-radius: 5px 5px 0 0; background: #536944; min-height: 3px }
+.bar.today { background: var(--accent) }
+.barlabel { color: var(--muted); font-size: 10px; white-space: nowrap }
+
+.lineitem { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-bottom: 1px solid var(--line) }
+.lineitem:last-child { border: 0; padding-bottom: 0 }
+.tileicon { width: 35px; height: 35px; display: grid; place-items: center; background: var(--panel2); border-radius: 10px; color: var(--accent); flex-shrink: 0 }
+.lineitem .body { flex: 1; min-width: 0 }
+.lineitem strong, .entitytitle { display: block; overflow-wrap: anywhere; font-weight: 650 }
+.sub { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.4; overflow-wrap: anywhere }
+.sub.bad, .bad-text { color: var(--red) }
+.linkbtn { color: var(--accent); font-size: 12px; font-weight: 650 }
+
+.sectiongrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+.sectioncard { display: flex; gap: 12px; align-items: center; text-align: left; padding: 15px }
+.sectioncard:hover { border-color: #5b6d49 }
+.sectioncard .body { flex: 1; min-width: 0 }
+.sectioncard strong { display: block }
+
+.tablewrap { overflow-x: auto }
+.table { width: 100%; border-collapse: collapse; min-width: 570px; text-align: left }
+.table th { font-size: 11px; letter-spacing: .3px; color: var(--muted); font-weight: 650; padding: 9px 12px 12px; border-bottom: 1px solid var(--line) }
+.table td { padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: middle }
+.table tr:last-child td { border-bottom: 0 }
+.actions { display: flex; gap: 4px; justify-content: flex-end }
+.ibtn { border-radius: 7px; padding: 7px; color: var(--muted); display: inline-flex }
+.ibtn:hover { background: var(--panel2); color: var(--text) }
+.qtyctl { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
+.qtyctl .ibtn { border: 1px solid var(--line); padding: 5px }
+.qtyctl span { min-width: 74px; text-align: center; font-variant-numeric: tabular-nums }
+
+.recordgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px }
+.record .cardhead { margin-bottom: 13px; align-items: flex-start }
+.record p { white-space: pre-wrap; overflow-wrap: anywhere }
+.record .actions { margin-top: 13px; justify-content: flex-start }
+.positive { color: var(--accent) }
+.negative { color: var(--red) }
+.empty { text-align: center; padding: 35px; color: var(--muted); line-height: 1.7 }
+
+.field { display: grid; gap: 7px; margin: 13px 0 }
+.field > label, .flabel { color: var(--muted); font-size: 12px; font-weight: 650 }
+.field input, .field select, .field textarea, select.month { background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 9px; padding: 11px; width: 100%; min-width: 0 }
+.field textarea { min-height: 85px; resize: vertical }
+.field input[type=checkbox] { width: 18px; height: 18px; padding: 0; accent-color: var(--accent) }
+.check { display: flex; align-items: center; gap: 10px; padding: 5px 0; flex-wrap: wrap }
+.month { width: auto !important; padding: 8px 10px !important }
+
+.modalback { position: fixed; inset: 0; background: #000a; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px) }
+.modal { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; width: 100%; max-width: 480px; max-height: 90dvh; overflow: auto; box-shadow: 0 15px 60px #0008 }
+.modalfoot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap }
+.modalback[hidden] { display: none }
+.ordergroup { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px }
+
+.mobilebar { display: none }
+.toast { position: fixed; bottom: 25px; right: 25px; border: 1px solid #536944; background: #27331f; color: var(--accent); padding: 13px 18px; border-radius: 10px; z-index: 20; box-shadow: 0 8px 25px #0006; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 16px }
+.toast[hidden] { display: none }
+.toast button { font-weight: 800; color: var(--text); text-decoration: underline; padding: 0 }
+.toast button[hidden] { display: none }
+
+.settingsgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px }
+.settingsgrid .btn { margin-top: 12px }
+.filterbar { display: flex; gap: 9px; align-items: center; margin-bottom: 16px; flex-wrap: wrap }
+.filterbar .btn.active { border-color: var(--accent); color: var(--accent) }
+.mobilebrand { display: none }
+.searchresults { display: grid; gap: 8px }
+.searchresult { text-align: left; width: 100%; display: flex; align-items: center; gap: 12px }
+.searchresult .body { flex: 1 }
+.notice { font-size: 12px; line-height: 1.5; color: var(--muted); margin-top: 12px }
+.statusdot { display: inline-block; width: 7px; height: 7px; background: var(--accent); border-radius: 50%; margin-right: 5px }
+.methods { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; margin-bottom: 15px; padding: 14px 19px }
+
+.calcgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 15px; margin-bottom: 15px }
+.calchero { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 28px; align-items: center; padding: 26px; margin-bottom: 15px }
+.calchero > div:first-child { text-align: right }
+.calcmain { text-align: center }
+.calctotal { font-size: clamp(36px, 5vw, 54px); font-weight: 800; letter-spacing: -2px; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums }
+.calcside { font-size: 24px; font-weight: 760; letter-spacing: -.8px; font-variant-numeric: tabular-nums }
+.segs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 }
+.segs .btn { flex: 1 1 auto }
+.segs .btn.active, .filterbar .btn.active { border-color: var(--accent); color: var(--accent) }
+.calcchips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 8px }
+.calcchips div { background: var(--panel2); border-radius: 10px; padding: 10px; text-align: center }
+.calcchips strong { display: block; font-size: 16px; font-variant-numeric: tabular-nums }
+.calcchips span { font-size: 11px; color: var(--muted) }
+input[type=range] { width: 100%; accent-color: var(--accent) }
+.timegrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px }
+.timecard { background: var(--panel2); border-radius: 12px; padding: 12px; text-align: center; min-width: 0 }
+.timecard.total { background: #20291d }
+.timeval { font-size: 22px; font-weight: 760; margin: 8px 0; font-variant-numeric: tabular-nums }
+.timebtns { display: flex; justify-content: center; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-bottom: 6px }
+.timebtns .ibtn { border: 1px solid var(--line); padding: 4px }
+.extragrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px }
+.extra { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px }
+.extra.on { border-color: #5b6d49; background: #20291d }
+.extra input[type=number] { margin: 4px 0 6px; width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 9px; padding: 9px }
+.check input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent) }
+.debug { white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); line-height: 1.75; margin-top: 14px; overflow-wrap: anywhere }
+
+/* Главная */
+.home-flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px }
+.home-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; margin: 0; gap: 0 }
+.home-stats .card { background: none; border: 0; border-radius: 0 }
+.home-stats .stat { padding: 24px }
+.home-stats .stat + .stat { border-left: 1px solid var(--line) }
+.home-stats .stat.accent { color: var(--text) }
+.home-stats .stat.accent .value { color: var(--accent) }
+.home-stats .stat.accent .slabel, .home-stats .stat.accent .hint { color: var(--muted) }
+.home-stats .value { font-size: clamp(24px, 3.8vw, 42px); margin: 18px 0 8px; white-space: normal; overflow-wrap: anywhere }
+
+/* Поставщики: вся карточка — ссылка на звонок */
+.supplier-callable { position: relative; isolation: isolate }
+.supplier-call { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); margin-top: 10px; overflow-wrap: anywhere }
+.supplier-call::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; cursor: pointer }
+.supplier-call:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px }
+.supplier-callable .actions .ibtn, .linkrow a { position: relative; z-index: 2 }
+.linkrow { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; font-weight: 650 }
+
+@media (max-width: 1050px) {
+  .timegrid, .extragrid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .main { padding: 24px }
+  .shell { grid-template-columns: 200px minmax(0, 1fr) }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .recordgrid, .sectiongrid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 720px) {
+  .shell { display: block }
+  aside { display: none }
+  .main { padding: 18px 14px calc(88px + env(safe-area-inset-bottom)) }
+  .topbar { margin-bottom: 22px; gap: 8px; flex-wrap: wrap }
+  .mobilebrand { display: flex; align-items: center; font-size: 20px; font-weight: 800; letter-spacing: -1px; flex: 1 }
+  .mobilebrand span { color: var(--accent) }
+  .crumb { display: none }
+  .search { width: 100%; order: 3 }
+  .topbar > .btn { padding: 9px 12px }
+  .headline { align-items: flex-start; flex-wrap: wrap }
+  .headline .month { max-width: 130px; font-size: 12px }
+  .headactions .btn { padding: 9px 12px }
+  .card { padding: 14px; border-radius: 13px }
+  .stats { gap: 9px; margin-bottom: 10px }
+  .stat .value { font-size: 22px; letter-spacing: -.8px; margin: 11px 0 5px }
+  .stat .slabel { font-size: 11px }
+  .sectiongrid { gap: 9px }
+  .sectioncard { padding: 12px; gap: 9px }
+  .sectioncard .tileicon { width: 30px; height: 30px }
+  .sectioncard .sub { font-size: 11px }
+  .recordgrid, .settingsgrid, .calcgrid, .extragrid { grid-template-columns: 1fr; gap: 10px }
+  .calchero { grid-template-columns: 1fr; gap: 14px; text-align: center; padding: 18px }
+  .calchero > div:first-child { text-align: center; order: 2 }
+  .calchero > div:last-child { order: 3 }
+  .timegrid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .mobilebar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-around; align-items: center; background: #17191eeb; backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding: 8px 3px calc(8px + env(safe-area-inset-bottom)) }
+  .mobilebar button { display: grid; gap: 4px; justify-items: center; font-size: 10px; color: var(--muted); padding: 4px; min-width: 0 }
+  .mobilebar button.active { color: var(--accent) }
+  .mobilebar .icon { width: 21px; height: 21px }
+  .toast { bottom: 83px; right: 14px }
+  .demo { font-size: 11px }
+  .tablewrap { margin: 0 -8px }
+  .table { min-width: 500px }
+  .table td, .table th { padding: 12px 8px }
+  .qtyctl { gap: 4px }
+  .qtyctl span { min-width: 54px }
+  .chart { height: 150px }
+  .modalback { align-items: flex-end; padding: 10px }
+  .modal { max-height: 85dvh; margin-bottom: env(safe-area-inset-bottom) }
+  .home-flow { gap: 12px }
+  .home-stats { grid-template-columns: minmax(0, 1fr) }
+  .home-stats .stat { padding: 14px }
+  .home-stats .stat + .stat { border-left: 0; border-top: 1px solid var(--line) }
+  .home-stats .value { font-size: clamp(20px, 5.7vw, 32px); margin: 8px 0 4px }
+  .home-stats .slabel { align-items: flex-start }
+  .home-flow .sectiongrid { grid-template-columns: minmax(0, 1fr) }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand"><div class="brandmark" id="brandmark"></div><div>Print<span>OS</span></div></div>
+    <div class="navlabel">Рабочее пространство</div>
+    <nav id="nav" class="nav" aria-label="Разделы"></nav>
+    <div class="asidebottom">
+      <div class="navlabel">Система</div>
+      <nav id="settingsNav" class="nav" aria-label="Система"></nav>
+      <div class="branch" style="margin-top:15px"><span class="statusdot"></span><strong id="branchname"></strong><small>Локальный режим · v0.3</small></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="mobilebrand">Print<span>OS</span></div>
+      <div class="crumb">Рабочее пространство / <span id="crumb"></span></div>
+      <label class="search" id="searchbox"></label>
+      <button class="btn primary" id="quick"></button>
+    </header>
+    <div id="content"></div>
+  </main>
+</div>
+<nav class="mobilebar" id="mobilebar" aria-label="Разделы"></nav>
+<div class="modalback" id="modalback" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="modal"></div></div>
+<div class="toast" id="toast" role="status" hidden><span id="toasttext"></span><button type="button" id="toastbtn" hidden></button></div>
+<input type="file" accept="application/json,.json" id="importfile" hidden>
+<script>
+(() => {
+'use strict';
+
+/* ---------- Утилиты ---------- */
+const paths = {
+  home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-8h6v8"/>',
+  wallet: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18m-5 5h2"/>',
+  box: '<path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m5 9v-2a6 6 0 0 0-4-5"/>',
+  check: '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="m8 13 3 3 5-6M9 4V2h6v2"/>',
+  printer: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/><path d="M18 12h.01"/>',
+  note: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4h5"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="m10 3-1 3-3 1-3 3 2 2-1 3 3 3 3-1 2 4 3-2 1-3 3-1 2-3-2-2 1-3-3-3-3 1-2-3z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+  arrow: '<path d="m9 6 6 6-6 6"/>',
+  trend: '<path d="m3 17 6-6 4 4 8-8m-5 0h5v5"/>',
+  down: '<path d="m3 7 6 6 4-4 8 8m-5 0h5v-5"/>',
+  edit: '<path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/>',
+  trash: '<path d="M3 6h18m-15 0 1 15h10l1-15M9 6V3h6v3m-5 7v4m4-4v4"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  phone: '<path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2z"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
+  checkmark: '<path d="m5 12 4 4L19 6"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h4"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/>',
+  share: '<path d="M12 15V3m-4 4 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'
+};
+const icon = n => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[n] || paths.note}</svg>`;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const date = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const shift = n => { const d = new Date(); d.setDate(d.getDate() + n); return date(d); };
+const isDate = v => typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(v);
+const datefmt = d => isDate(d) ? d.split('-').reverse().join('.') : '—';
+const fmtDate = (d, opts) => new Intl.DateTimeFormat('ru-RU', opts).format(new Date(d + 'T12:00:00'));
+const fmtTime = iso => { const d = new Date(iso); return isNaN(d) ? '—' : new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(d); };
+const cap = s => s ? s[0].toLocaleUpperCase('ru') + s.slice(1) : s;
+const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const fmtNum = n => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(Number(n) || 0);
+const id = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+const ID_RE = /^[\w-]{1,80}$/;
+
+/* ---------- Модель данных ---------- */
+const KEY = 'printos.v1';          // ключ хранилища не меняем, чтобы не потерять данные v0.2
+const DATA_VERSION = 2;
+const LOG_LIMIT = 3000;
+const CURRENCIES = { RUB: ['₽', 'Российский рубль'], UZS: ['сум', 'Узбекский сум'], EUR: ['€', 'Евро'], USD: ['$', 'Доллар США'], KZT: ['₸', 'Казахстанский тенге'] };
+const METHODS = [['', 'Не указан'], ['cash', 'Наличные'], ['card', 'Карта'], ['transfer', 'Перевод']];
+const methodLabel = v => (METHODS.find(m => m[0] === v) || METHODS[0])[1];
+// Калькулятор (логика из rafa-calculator): раскладка на лист SRA3 320×450 мм
+const SRA3 = [320, 450];
+const FORMATS = [['a3', 'A3', 297, 420], ['a4', 'A4', 210, 297], ['a5', 'A5', 148, 210], ['a6', 'A6', 105, 148], ['card', 'Визитка (90×50)', 90, 50]];
+const DEFAULT_PAPERS = [['Nevia 300гр', 13], ['Меловка 130гр', 2.2], ['Меловка 150гр', 2.5], ['Меловка 200гр', 4.08], ['Меловка 300гр', 6.15], ['Оффсет 80гр', 2.62], ['Nevia 160гр', 5.6], ['Самоклейка', 16], ['Плёнка белая', 53.9], ['Плёнка прозрачная', 54.37], ['Лён', 58.59]];
+const DEFAULT_SERVICES = [['Софт-тач ламинация', 18], ['Глянцевая ламинация', 8], ['Матовая ламинация', 8], ['Глянцевая толстая ламинация', 35], ['Матовая толстая ламинация', 35]];
+// ink1/ink2 — краска за лист при 1/2-сторонней печати, rate — стоимость часа работы, tax — % налогов, profit — рентабельность по умолчанию
+const CALC_DEFAULTS = { ink1: 20, ink2: 40, rate: 1000, tax: 11, profit: 55 };
+const CALC_LIMITS = { ink1: [0, 1e6], ink2: [0, 1e6], rate: [0, 1e7], tax: [0, 90], profit: [0, 95] };
+
+const modules = {
+  home: ['Главная', 'home'], finance: ['Финансы', 'wallet'], stock: ['Склад', 'box'], suppliers: ['Поставщики', 'users'],
+  tasks: ['Задачи', 'check'], equipment: ['Оборудование', 'printer'], notes: ['База знаний', 'note'],
+  calc: ['Калькулятор', 'calc'], settings: ['Настройки', 'settings']
+};
+const types = ['finance', 'stock', 'suppliers', 'tasks', 'equipment', 'notes']; // разделы с записями
+const allTypes = [...types, 'papers', 'services'];
+
+// [поле, подпись, тип, варианты]; тип money — число в валюте, ref — ссылка на поставщика
+const fields = {
+  finance: [['type', 'Тип', 'select', [['income', 'Поступление'], ['expense', 'Расход']]], ['date', 'Дата', 'date'], ['amount', 'Сумма', 'money'], ['method', 'Способ оплаты', 'select', METHODS], ['category', 'Категория', 'text'], ['note', 'Комментарий', 'textarea']],
+  stock: [['name', 'Материал', 'text'], ['unit', 'Единица измерения', 'text'], ['qty', 'Остаток', 'number'], ['min', 'Минимальный остаток', 'number'], ['supplier', 'Поставщик', 'ref'], ['note', 'Примечание', 'textarea']],
+  suppliers: [['name', 'Название / имя', 'text'], ['phone', 'Телефон', 'tel'], ['tg', 'Telegram (@username)', 'text'], ['category', 'Что поставляет', 'text'], ['note', 'Условия, цены, ссылки', 'textarea']],
+  tasks: [['name', 'Задача', 'text'], ['due', 'Срок', 'date'], ['status', 'Статус', 'select', [['open', 'В работе'], ['done', 'Готово']]], ['note', 'Описание', 'textarea']],
+  equipment: [['name', 'Название оборудования', 'text'], ['status', 'Состояние', 'select', [['Работает', 'Работает'], ['Требует ТО', 'Требует ТО'], ['Ремонт', 'Ремонт']]], ['service', 'Следующее ТО', 'date'], ['note', 'Настройки, неисправности, история', 'textarea']],
+  notes: [['name', 'Заголовок', 'text'], ['category', 'Категория', 'text'], ['note', 'Содержание', 'textarea']],
+  papers: [['name', 'Название бумаги', 'text'], ['price', 'Цена за лист SRA3', 'money']],
+  services: [['name', 'Название услуги', 'text'], ['price', 'Цена за единицу', 'money']]
+};
+const required = ['name', 'amount', 'type', 'qty', 'min', 'unit', 'status', 'price'];
+const defaults = { finance: { type: 'income', category: 'Выручка', method: '' }, stock: { unit: 'пачка', qty: 0, min: 0 }, tasks: { status: 'open' }, equipment: { status: 'Работает' }, papers: { price: 0 }, services: { price: 0 } };
+const singular = { finance: 'операция', stock: 'материал', suppliers: 'поставщик', tasks: 'задача', equipment: 'оборудование', notes: 'заметка', papers: 'бумага', services: 'доп. услуга' };
+const isNum = t => t === 'number' || t === 'money';
+
+const fresh = () => ({
+  version: DATA_VERSION, demo: false, branch: 'Моя типография', currency: 'RUB', lastBackup: '', calc: { ...CALC_DEFAULTS },
+  finance: [], stock: [], suppliers: [], tasks: [], equipment: [], notes: [],
+  // постоянные id, чтобы при объединении копий с разных устройств значения по умолчанию не дублировались
+  papers: DEFAULT_PAPERS.map(([name, price], i) => ({ id: 'paper-' + (i + 1), name, price, updatedAt: 0 })),
+  services: DEFAULT_SERVICES.map(([name, price], i) => ({ id: 'service-' + (i + 1), name, price, updatedAt: 0 })),
+  stockLog: [], deleted: {}
+});
+
+const demo = () => {
+  const d = { ...fresh(), demo: true };
+  const sup = { id: id(), name: 'Демо-поставщик бумаги', phone: '', tg: '', category: 'Бумага и картон', note: 'Пример карточки поставщика' };
+  d.finance = [[0, 'income', 12450, 'cash', 'Выручка', 'Дневная касса'], [-1, 'income', 18300, 'card', 'Выручка', ''], [-2, 'income', 9800, 'cash', 'Выручка', ''], [-3, 'income', 15600, 'transfer', 'Выручка', ''], [0, 'expense', 3200, 'card', 'Материалы', 'Бумага']]
+    .map(([o, type, amount, method, category, note]) => ({ id: id(), date: shift(o), type, amount, method, category, note }));
+  d.stock = [['Бумага мелованная 300 г/м²', 'пачка', 2, 3, sup.id], ['Бумага A4 80 г/м²', 'пачка', 12, 5, sup.id], ['Плёнка для ламинации A4', 'упак.', 1, 2, ''], ['Тонер Black', 'шт.', 4, 1, '']]
+    .map(([name, unit, qty, min, supplier]) => ({ id: id(), name, unit, qty, min, supplier, note: '' }));
+  d.suppliers = [sup];
+  d.tasks = [{ id: id(), name: 'Заказать мелованную бумагу', due: shift(0), status: 'open', note: '' }, { id: id(), name: 'Проверить остатки плёнки', due: shift(1), status: 'open', note: '' }];
+  d.equipment = [{ id: id(), name: 'Демо: печатная машина', status: 'Работает', service: '', note: 'Цветная цифровая печать (пример)' }];
+  d.notes = [{ id: id(), name: 'Требования к макету', category: 'Печать', note: 'Размер в размер, вылеты по 2 мм с каждой стороны.' }];
+  const now = Date.now();
+  allTypes.forEach(k => d[k].forEach(r => { r.updatedAt = now; }));
+  return d;
+};
+
+// Проверка и приведение записи к текущему формату (используется при загрузке, импорте и миграции v1 → v2)
+function normRecord(k, r) {
+  if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !ID_RE.test(r.id)) return null;
+  const out = { id: r.id };
+  for (const [n, , t, opts] of fields[k]) {
+    const v = r[n];
+    if (isNum(t)) {
+      const num = v === undefined || v === '' ? 0 : Number(v);
+      if (!Number.isFinite(num) || num < 0 || num > 1e12) return null;
+      out[n] = num;
+    } else if (t === 'select') {
+      if (v === undefined) out[n] = opts[0][0];
+      else if (opts.some(([a]) => a === v)) out[n] = v;
+      else return null;
+    } else if (t === 'date') {
+      if (v === undefined || v === '') { if (n === 'date') return null; out[n] = ''; }
+      else if (isDate(v)) out[n] = v;
+      else return null;
+    } else if (t === 'ref') {
+      out[n] = typeof v === 'string' && ID_RE.test(v) ? v : '';
+    } else {
+      if (v !== undefined && v !== null && typeof v !== 'string' && typeof v !== 'number') return null;
+      out[n] = String(v ?? '').slice(0, t === 'textarea' ? 10000 : 250);
+    }
+  }
+  out.updatedAt = Number.isFinite(r.updatedAt) ? r.updatedAt : 0;
+  return out;
+}
+function normLog(e) {
+  if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !ID_RE.test(e.id)) return null;
+  const delta = Number(e.delta), qty = Number(e.qty);
+  if (!Number.isFinite(delta) || !Number.isFinite(qty) || typeof e.at !== 'string' || e.at.length > 40) return null;
+  return { id: e.id, at: e.at, stockId: String(e.stockId ?? '').slice(0, 80), name: String(e.name ?? '').slice(0, 250), delta, qty, note: String(e.note ?? '').slice(0, 60) };
+}
+function normalize(x) {
+  if (!x || typeof x !== 'object' || ![1, 2].includes(x.version)) return null;
+  const out = fresh();
+  out.demo = x.demo === true;
+  if (typeof x.branch === 'string' && x.branch.trim()) out.branch = x.branch.trim().slice(0, 120);
+  if (CURRENCIES[x.currency]) out.currency = x.currency;
+  if (isDate(x.lastBackup)) out.lastBackup = x.lastBackup;
+  if (x.calc && typeof x.calc === 'object') {
+    for (const [k, [lo, hi]] of Object.entries(CALC_LIMITS)) {
+      const v = Number(x.calc[k]);
+      if (x.calc[k] !== undefined && Number.isFinite(v)) out.calc[k] = Math.min(hi, Math.max(lo, v));
+    }
+  }
+  for (const k of allTypes) {
+    if (x[k] === undefined && (k === 'papers' || k === 'services')) continue; // в v1 калькулятора не было — остаются значения по умолчанию
+    if (!Array.isArray(x[k]) || x[k].length > 50000) return null;
+    out[k] = [];
+    const seen = new Set();
+    for (const r of x[k]) {
+      const n = normRecord(k, r);
+      if (!n) return null;
+      if (!seen.has(n.id)) { seen.add(n.id); out[k].push(n); }
+    }
+  }
+  if (Array.isArray(x.stockLog)) out.stockLog = x.stockLog.map(normLog).filter(Boolean).slice(0, LOG_LIMIT);
+  if (x.deleted && typeof x.deleted === 'object') {
+    for (const [k, v] of Object.entries(x.deleted)) if (ID_RE.test(k) && Number.isFinite(v)) out.deleted[k] = v;
+  }
+  return out;
+}
+
+// Объединение двух копий: по каждой записи остаётся более свежая версия; удалённые записи не возвращаются
+function merge(a, b) {
+  const out = JSON.parse(JSON.stringify(a));
+  const del = { ...a.deleted };
+  for (const [i, t] of Object.entries(b.deleted)) del[i] = Math.max(del[i] || 0, t);
+  for (const k of allTypes) {
+    const map = new Map();
+    for (const r of [...a[k], ...b[k]]) {
+      const cur = map.get(r.id);
+      if (!cur || (r.updatedAt || 0) > (cur.updatedAt || 0)) map.set(r.id, r);
+    }
+    out[k] = [...map.values()].filter(r => !(del[r.id] >= (r.updatedAt || 0)));
+  }
+  const logs = new Map([...a.stockLog, ...b.stockLog].map(e => [e.id, e]));
+  out.stockLog = [...logs.values()].sort((x, y) => y.at.localeCompare(x.at)).slice(0, LOG_LIMIT);
+  out.deleted = del;
+  out.demo = a.demo && b.demo;
+  return out;
+}
+
+/* ---------- Хранение ---------- */
+function readStored() {
+  const raw = localStorage.getItem(KEY);
+  if (raw === null) return null;
+  const n = normalize(JSON.parse(raw));
+  if (!n) throw new Error('format');
+  return n;
+}
+let db, loadError = false;
+try {
+  db = readStored();
+  if (!db) { db = demo(); localStorage.setItem(KEY, JSON.stringify(db)); }
+} catch (e) {
+  loadError = true;
+  try { const raw = localStorage.getItem(KEY); if (raw) localStorage.setItem(KEY + '.broken', raw); } catch {}
+  db = fresh();
+}
+
+let page = 'home', month = date().slice(0, 7), query = '', filter = 'all', lastDay = date();
+let timer, toastAction = null, lastFocus = null, pendingImport = null, orderGroups = [], showAllLog = false, persisted = null;
+const calcState = { format: 'card', cw: 100, ch: 100, bleed: true, qty: 500, double: true, paper: '', extras: {}, print: 6, cut: 6, lam: 0, profit: null, debug: false };
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+    return true;
+  } catch (e) {
+    // Не оставляем в памяти данные, которых нет в хранилище
+    try { db = readStored() || db; } catch {}
+    render();
+    notify('Не удалось сохранить — изменения отменены. Сделайте резервную копию.');
+    return false;
+  }
+}
+function commit(msg, action) {
+  if (!save()) return false;
+  render();
+  if (msg) notify(msg, action);
+  return true;
+}
+const touch = r => { r.updatedAt = Date.now(); return r; };
+
+/* ---------- Интерфейс: общее ---------- */
+function notify(text, action) {
+  $('#toasttext').textContent = text;
+  const b = $('#toastbtn');
+  toastAction = action?.fn || null;
+  b.hidden = !action;
+  if (action) b.textContent = action.label;
+  $('#toast').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => { $('#toast').hidden = true; toastAction = null; }, action ? 6000 : 3200);
+}
+function go(p) {
+  page = p; query = ''; filter = 'all';
+  $('#search').value = '';
+  render();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function nav() {
+  const searching = !!query.trim();
+  const cur = k => !searching && page === k;
+  const btn = (k, ic, label, active) => `<button data-go="${k}" class="${active ? 'active' : ''}"${active ? ' aria-current="page"' : ''}>${icon(ic)}${label}</button>`;
+  $('#nav').innerHTML = Object.keys(modules).filter(k => k !== 'settings').map(k => btn(k, modules[k][1], modules[k][0], cur(k))).join('');
+  $('#settingsNav').innerHTML = btn('settings', 'settings', 'Настройки', cur('settings'));
+  const more = !searching && ['settings', 'finance', 'equipment', 'notes', 'calc'].includes(page);
+  $('#mobilebar').innerHTML = [['home', 'home', 'Главная'], ['suppliers', 'users', 'Поставщики'], ['stock', 'box', 'Склад'], ['tasks', 'check', 'Задачи']]
+    .map(([k, ic, l]) => btn(k, ic, l, cur(k))).join('') + btn('settings', 'more', 'Ещё', more);
+  $('#crumb').textContent = searching ? 'Поиск' : modules[page][0];
+  $('#branchname').textContent = db.branch;
+  $('#quick').innerHTML = icon('plus') + 'Запись';
+}
+function heading(t, sub, extra = '') {
+  return `<div class="headline"><div><div class="eyebrow">PrintOS / ${esc(db.branch)}</div><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${extra}</div>`;
+}
+const empty = (t = 'Пока ничего нет. Добавьте первую запись.') => `<div class="empty">${t}</div>`;
+function stat(t, v, i, sub, accent = false) {
+  return `<div class="card stat ${accent ? 'accent' : ''}"><div class="slabel">${t}${icon(i)}</div><div class="value">${v}</div><div class="hint">${sub}</div></div>`;
+}
+function filters(vals) {
+  return `<div class="filterbar">${vals.map(([v, t]) => `<button class="btn ${filter === v ? 'active' : ''}" data-filter="${v}" aria-pressed="${filter === v}">${t}</button>`).join('')}</div>`;
+}
+function actions(k, x) {
+  return `<div class="actions">${k === 'tasks' ? `<button class="ibtn" data-done="${esc(x.id)}" aria-label="Переключить статус">${icon('checkmark')}</button>` : ''}<button class="ibtn" data-edit="${k}:${esc(x.id)}" aria-label="Редактировать">${icon('edit')}</button><button class="ibtn" data-delete="${k}:${esc(x.id)}" aria-label="Удалить">${icon('trash')}</button></div>`;
+}
+function table(headers, rows) {
+  return `<div class="card tablewrap"><table class="table"><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${rows.join('')}</tbody></table>${rows.length ? '' : empty()}</div>`;
+}
+function sectionCard(k) {
+  const sub = k === 'calc' ? 'Стоимость тиража' : `${db[k].length} записей`;
+  return `<button class="card sectioncard" data-go="${k}"><span class="tileicon">${icon(modules[k][1])}</span><span class="body"><strong>${modules[k][0]}</strong><span class="sub">${sub}</span></span>${icon('arrow')}</button>`;
+}
+
+/* ---------- Деньги и сравнение ---------- */
+const sym = () => (CURRENCIES[db.currency] || CURRENCIES.RUB)[0];
+const money = n => fmtNum(n) + ' ' + sym();
+const incomeBetween = (from, to) => db.finance.reduce((s, x) => x.type === 'income' && x.date >= from && x.date <= to ? s + x.amount : s, 0);
+function monthBounds(m) {
+  const [y, mo] = m.split('-').map(Number);
+  const last = new Date(y, mo, 0).getDate();
+  return [m + '-01', `${m}-${pad(last)}`, last];
+}
+function prevMonth(m) {
+  const [y, mo] = m.split('-').map(Number);
+  const d = new Date(y, mo - 2, 1);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+}
+// Сравнение выручки месяца с предыдущим: для текущего месяца — с тем же числом дней прошлого
+function compare(m) {
+  const today = date(), pm = prevMonth(m);
+  const [pFrom, pEnd, pLast] = monthBounds(pm);
+  let cur, prev, label;
+  if (m === today.slice(0, 7)) {
+    const upto = Math.min(Number(today.slice(8)), pLast);
+    const pTo = `${pm}-${pad(upto)}`;
+    cur = incomeBetween(m + '-01', today);
+    prev = incomeBetween(pFrom, pTo);
+    label = upto === 1 ? fmtDate(pTo, { day: 'numeric', month: 'long' }) : '1–' + fmtDate(pTo, { day: 'numeric', month: 'long' });
+  } else {
+    const [f, e] = monthBounds(m);
+    cur = incomeBetween(f, e);
+    prev = incomeBetween(pFrom, pEnd);
+    label = cap(fmtDate(pFrom, { month: 'long' }));
+  }
+  if (!prev) return `${label}: выручки нет`;
+  const pct = Math.round((cur - prev) / prev * 100);
+  return `${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)}% · ${label}: ${money(prev)}`;
+}
+
+/* ---------- Склад ---------- */
+const isLow = x => x.qty <= x.min;
+const low = () => db.stock.filter(isLow);
+const supplierName = sid => db.suppliers.find(s => s.id === sid)?.name || '';
+function logStock(x, delta, note) {
+  delta = round2(delta);
+  if (!delta) return;
+  db.stockLog.unshift({ id: id(), at: new Date().toISOString(), stockId: x.id, name: x.name, delta, qty: x.qty, note });
+  if (db.stockLog.length > LOG_LIMIT) db.stockLog.length = LOG_LIMIT;
+}
+function adjust(rid, delta) {
+  const x = db.stock.find(s => s.id === rid);
+  if (!x) return;
+  const next = round2(Math.max(0, x.qty + delta));
+  const real = round2(next - x.qty);
+  if (!real) { notify('Остаток уже 0'); return; }
+  x.qty = next;
+  touch(x);
+  logStock(x, real, real < 0 ? 'Списание' : 'Приход');
+  commit();
+}
+
+/* ---------- Задачи ---------- */
+const overdue = x => x.status !== 'done' && x.due && x.due < date();
+const sortTasks = list => [...list].sort((a, b) => (a.status === 'done') - (b.status === 'done') || (a.due || '9999').localeCompare(b.due || '9999'));
+
+/* ---------- Поставщики ---------- */
+function dialNumber(value) {
+  const raw = String(value ?? '').trim();
+  const digits = raw.replace(/[^\d]/g, '');
+  if (digits.length < 3 || digits.length > 15) return '';
+  return (raw.startsWith('+') ? '+' : '') + digits;
+}
+const waNumber = phone => { const d = dialNumber(phone).replace('+', ''); return d.length >= 10 ? d : ''; };
+const tgName = v => { const s = String(v || '').trim().replace(/^https?:\/\/t\.me\//i, '').replace(/^@/, ''); return /^[A-Za-z0-9_]{4,32}$/.test(s) ? s : ''; };
+
+/* ---------- Резервные копии ---------- */
+const backupName = () => `printos-backup-${date()}.json`;
+const backupBlob = () => new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+function download(blob, name) {
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function canShareFiles() {
+  try { return !!navigator.canShare?.({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] }); } catch { return false; }
+}
+function backupDue() {
+  if (db.demo || !types.some(k => db[k].length)) return false;
+  if (!db.lastBackup) return true;
+  return (Date.parse(date()) - Date.parse(db.lastBackup)) / 864e5 >= 7;
+}
+function markBackup(msg) {
+  db.lastBackup = date();
+  commit(msg);
+}
+function exportData() {
+  download(backupBlob(), backupName());
+  markBackup('Резервная копия сохранена');
+}
+async function shareData() {
+  const file = new File([backupBlob()], backupName(), { type: 'application/json' });
+  try {
+    await navigator.share({ files: [file], title: 'PrintOS — резервная копия' });
+    markBackup('Резервная копия отправлена');
+  } catch (e) {
+    if (e.name !== 'AbortError') notify('Не удалось поделиться файлом — используйте «Экспорт JSON»');
+  }
+}
+function exportCsv() {
+  const rows = db.finance.filter(x => x.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date));
+  const cell = v => {
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // защита от формул в Excel
+    return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [['Дата', 'Тип', 'Сумма', 'Валюта', 'Способ оплаты', 'Категория', 'Комментарий'],
+    ...rows.map(x => [datefmt(x.date), x.type === 'income' ? 'Поступление' : 'Расход', String(round2(x.amount)).replace('.', ','), db.currency, methodLabel(x.method), x.category, x.note])];
+  download(new Blob(['﻿' + lines.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), `printos-finance-${month}.csv`);
+  notify(rows.length ? `Выгружено операций: ${rows.length}` : 'За этот месяц операций нет');
+}
+
+/* ---------- Страницы ---------- */
+function home() {
+  const today = date(), m = today.slice(0, 7);
+  const monthRevenue = db.finance.filter(x => x.type === 'income' && x.date.startsWith(m)).reduce((s, x) => s + x.amount, 0);
+  const dayRevenue = incomeBetween(today, today);
+  const days = Array.from({ length: 7 }, (_, i) => shift(i - 6));
+  const values = days.map(d => incomeBetween(d, d));
+  const max = Math.max(1, ...values);
+  const lows = low();
+  const tasks = sortTasks(db.tasks.filter(x => x.status !== 'done')).slice(0, 3);
+  const banner = backupDue()
+    ? `<div class="demo warn"><span>${db.lastBackup ? `Последняя резервная копия — ${datefmt(db.lastBackup)}. Пора сделать новую.` : 'Резервной копии ещё не было. Данные хранятся только на этом устройстве.'}</span><button data-act="${canShareFiles() ? 'share' : 'export'}">Сделать копию</button></div>`
+    : '';
+  return heading('Главная', db.demo ? 'Демонстрационные данные · очистка в настройках' : '') + banner + `<div class="home-flow">
+    <div class="card stats home-stats">
+      ${stat('Выручка за месяц', money(monthRevenue), 'trend', `${cap(fmtDate(m + '-01', { month: 'long', year: 'numeric' }))}<br>${compare(m)}`, true)}
+      ${stat('Выручка за день', money(dayRevenue), 'check', fmtDate(today, { day: 'numeric', month: 'long' }))}
+    </div>
+    <section class="card"><div class="cardhead"><h2>Динамика выручки</h2><span class="tag">Последние 7 дней</span></div>
+      <div class="chart">${days.map((d, i) => `<div class="barcol" title="${datefmt(d)}: ${esc(money(values[i]))}"><div class="barwrap"><div class="bar ${i === 6 ? 'today' : ''}" style="height:${Math.max(2, values[i] / max * 100)}%"></div></div><span class="barlabel">${d.slice(8)}.${d.slice(5, 7)}</span></div>`).join('')}</div>
+    </section>
+    <div class="card"><div class="cardhead"><h2>Нужно пополнить</h2><span class="tag warn">${lows.length} поз.</span></div>
+      ${lows.slice(0, 4).map(x => `<div class="lineitem"><div class="tileicon">${icon('box')}</div><div class="body"><strong>${esc(x.name)}</strong><div class="sub">Остаток: ${fmtNum(x.qty)} ${esc(x.unit)}${x.supplier && supplierName(x.supplier) ? ' · ' + esc(supplierName(x.supplier)) : ''}</div></div><span class="tag warn">Мин. ${fmtNum(x.min)}</span></div>`).join('') || empty('Запасы в норме')}
+      <div class="btnrow" style="margin-top:15px;gap:18px"><button class="linkbtn" data-go="stock">Открыть склад →</button>${lows.length ? '<button class="linkbtn" data-act="order">Заказать у поставщиков →</button>' : ''}</div>
+    </div>
+    <div class="card"><div class="cardhead"><h2>Задачи</h2><button class="linkbtn" data-go="tasks">Все →</button></div>
+      ${tasks.map(x => `<div class="lineitem"><button class="ibtn" data-done="${esc(x.id)}" aria-label="Выполнить: ${esc(x.name)}">${icon('checkmark')}</button><div class="body"><strong>${esc(x.name)}</strong><div class="sub ${overdue(x) ? 'bad' : ''}">${x.due ? (overdue(x) ? 'Просрочено · до ' : 'До ') + datefmt(x.due) : 'Без срока'}</div></div></div>`).join('') || empty('Нет активных задач')}
+    </div>
+    <section aria-label="Быстрый доступ"><div class="cardhead" style="margin-bottom:12px"><h2>Быстрый доступ</h2></div>
+      <div class="sectiongrid">${[...types.filter(k => k !== 'finance'), 'calc'].map(sectionCard).join('')}</div>
+    </section>
+  </div>`;
+}
+
+function finance() {
+  const rows = db.finance.filter(x => x.date.startsWith(month) && (filter === 'all' || x.type === filter)).sort((a, b) => b.date.localeCompare(a.date));
+  const monthRows = db.finance.filter(x => x.date.startsWith(month));
+  let income = 0, expense = 0;
+  monthRows.forEach(x => { if (x.type === 'income') income += x.amount; else expense += x.amount; });
+  const byMethod = [...METHODS.slice(1), METHODS[0]]
+    .map(([v, l]) => [l, monthRows.filter(x => x.type === 'income' && x.method === v).reduce((s, x) => s + x.amount, 0)])
+    .filter(([, v]) => v > 0);
+  const extra = `<div class="headactions">${monthpick()}<button class="btn" data-act="csv">${icon('file')} CSV</button></div>`;
+  return heading('Финансы', 'Учёт выручки и расходов.', extra)
+    + `<div class="stats">${stat('Выручка за месяц', money(income), 'trend', compare(month), true)}${stat('Расходы', money(expense), 'down', 'За выбранный месяц')}${stat('Доходы − расходы', money(income - expense), 'wallet', 'Не бухгалтерская прибыль')}${stat('Выручка сегодня', money(incomeBetween(date(), date())), 'check', 'За текущий день')}</div>`
+    + (byMethod.length ? `<div class="card methods"><span class="sub" style="margin:0">Выручка по способам оплаты:</span>${byMethod.map(([l, v]) => `<span><strong>${money(v)}</strong> <span class="sub">${l}</span></span>`).join('')}</div>` : '')
+    + filters([['all', 'Все'], ['income', 'Поступления'], ['expense', 'Расходы']])
+    + table(['Дата', 'Категория', 'Описание', 'Сумма'], rows.map(x => `<tr><td>${datefmt(x.date)}</td><td>${esc(x.category)}${x.method ? `<div class="sub">${methodLabel(x.method)}</div>` : ''}</td><td class="sub">${esc(x.note) || '—'}</td><td class="${x.type === 'income' ? 'positive' : 'negative'}" style="white-space:nowrap">${x.type === 'income' ? '+' : '−'}${money(x.amount)}</td><td>${actions('finance', x)}</td></tr>`));
+}
+function monthpick() {
+  const opts = new Set([month, date().slice(0, 7), ...db.finance.map(x => x.date.slice(0, 7))]);
+  for (let i = 1; i <= 12; i++) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); opts.add(date(d).slice(0, 7)); }
+  return `<select class="month" id="month" aria-label="Месяц">${[...opts].sort().reverse().map(m => `<option value="${esc(m)}" ${month === m ? 'selected' : ''}>${cap(fmtDate(m + '-01', { month: 'long', year: 'numeric' }))}</option>`).join('')}</select>`;
+}
+
+function stock() {
+  const lows = low();
+  const rows = db.stock.filter(x => filter !== 'low' || isLow(x));
+  const extra = `<div class="headactions">${lows.length ? `<button class="btn" data-act="order">${icon('send')} Заказать</button>` : ''}<button class="btn primary" data-add="stock">${icon('plus')} Материал</button></div>`;
+  return heading('Склад', 'Контролируйте материалы и минимальные остатки.', extra)
+    + filters([['all', 'Все материалы'], ['low', `Заканчиваются (${lows.length})`]])
+    + table(['Материал', 'Остаток', 'Минимум', 'Статус'], rows.map(x => {
+      const meta = [supplierName(x.supplier), x.note].filter(Boolean).map(esc).join(' · ');
+      return `<tr><td><strong>${esc(x.name)}</strong>${meta ? `<div class="sub">${meta}</div>` : ''}</td>
+        <td><div class="qtyctl"><button class="ibtn" data-adj="${esc(x.id)}:-1" aria-label="Списать 1: ${esc(x.name)}">${icon('minus')}</button><span>${fmtNum(x.qty)} ${esc(x.unit)}</span><button class="ibtn" data-adj="${esc(x.id)}:1" aria-label="Добавить 1: ${esc(x.name)}">${icon('plus')}</button></div></td>
+        <td>${fmtNum(x.min)} ${esc(x.unit)}</td><td><span class="tag ${isLow(x) ? 'warn' : 'good'}">${isLow(x) ? 'Пополнить' : 'В норме'}</span></td><td>${actions('stock', x)}</td></tr>`;
+    }))
+    + stockHistory();
+}
+function stockHistory() {
+  const list = showAllLog ? db.stockLog : db.stockLog.slice(0, 15);
+  const body = list.map(e => `<div class="lineitem"><div class="tileicon">${icon(e.delta < 0 ? 'minus' : 'plus')}</div><div class="body"><strong>${esc(e.name)}</strong><div class="sub">${fmtTime(e.at)} · ${esc(e.note || (e.delta < 0 ? 'Списание' : 'Приход'))} · остаток ${fmtNum(e.qty)}</div></div><span class="${e.delta < 0 ? 'negative' : 'positive'}" style="white-space:nowrap">${e.delta > 0 ? '+' : '−'}${fmtNum(Math.abs(e.delta))}</span></div>`).join('')
+    || empty('Движений пока нет. Списания и приходы будут появляться здесь.');
+  return `<section class="card" style="margin-top:15px"><div class="cardhead"><h2>История движения</h2>${db.stockLog.length > 15 ? `<button class="linkbtn" data-act="logtoggle">${showAllLog ? 'Свернуть' : `Показать все (${db.stockLog.length})`}</button>` : ''}</div>${body}</section>`;
+}
+
+function records(k) {
+  const info = { suppliers: ['Поставщики', 'Контакты, специализация и условия закупок.', 'Поставщик'], tasks: ['Задачи', 'Сроки и рабочие дела.', 'Задача'], equipment: ['Оборудование', 'Состояние машин и обслуживание.', 'Устройство'], notes: ['База знаний', 'Инструкции, настройки и полезные заметки.', 'Заметка'] }[k];
+  let rows = db[k].filter(x => k !== 'tasks' || filter === 'all' || x.status === filter);
+  if (k === 'tasks') rows = sortTasks(rows);
+  const tagFor = x => {
+    if (k === 'tasks') return x.status === 'done' ? ['good', 'Готово'] : overdue(x) ? ['bad', 'Просрочено'] : ['', 'В работе'];
+    return ['', x.category || x.status || 'Запись'];
+  };
+  return heading(info[0], info[1], `<button class="btn primary" data-add="${k}">${icon('plus')} ${info[2]}</button>`)
+    + (k === 'tasks' ? filters([['all', 'Все'], ['open', 'В работе'], ['done', 'Готово']]) : '')
+    + `<div class="recordgrid">${rows.map(x => {
+      const phone = k === 'suppliers' ? dialNumber(x.phone) : '';
+      const wa = k === 'suppliers' ? waNumber(x.phone) : '';
+      const tg = k === 'suppliers' ? tgName(x.tg) : '';
+      const [tagClass, tagText] = tagFor(x);
+      return `<article class="card record${phone ? ' supplier-callable' : ''}">
+        <div class="cardhead"><div class="tileicon">${icon(modules[k][1])}</div><span class="tag ${tagClass}">${esc(tagText)}</span></div>
+        <h2 class="entitytitle">${esc(x.name)}</h2>
+        ${phone ? `<a class="supplier-call" href="tel:${esc(phone)}" aria-label="Позвонить: ${esc(x.name)}, ${esc(x.phone)}">${icon('phone')} ${esc(x.phone)}</a>` : x.phone ? `<div class="sub" style="margin-top:10px">${esc(x.phone)}</div>` : ''}
+        ${wa || tg ? `<div class="linkrow">${wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${tg ? `<a href="https://t.me/${tg}" target="_blank" rel="noopener">Telegram @${esc(tg)}</a>` : ''}</div>` : ''}
+        ${x.due ? `<div class="sub ${overdue(x) ? 'bad' : ''}">Срок: ${datefmt(x.due)}</div>` : ''}
+        ${x.service ? `<div class="sub">Следующее ТО: ${datefmt(x.service)}</div>` : ''}
+        ${x.note ? `<p style="margin-top:12px">${esc(x.note)}</p>` : ''}
+        ${actions(k, x)}
+      </article>`;
+    }).join('')}</div>${rows.length ? '' : `<div class="card">${empty()}</div>`}`;
+}
+
+/* ---------- Калькулятор (логика rafa-calculator) ---------- */
+const MAX_WORK = 12 * 60 + 59;
+const WORK_KEYS = ['print', 'cut', 'lam'];
+const WORK_LABELS = { print: 'Печать', cut: 'Резка', lam: 'Ламинация' };
+// Сколько изделий w×h помещается на лист SRA3 — пробуем обе ориентации
+const fitOnSheet = (w, h) => w > 0 && h > 0
+  ? Math.max(Math.floor(SRA3[0] / w) * Math.floor(SRA3[1] / h), Math.floor(SRA3[0] / h) * Math.floor(SRA3[1] / w))
+  : 0;
+const fmtMin = m => `${Math.floor(m / 60)} ч ${pad(m % 60)} мин`;
+const profitPct = () => calcState.profit ?? db.calc.profit;
+
+function compute() {
+  const s = calcState, cs = db.calc;
+  const f = FORMATS.find(x => x[0] === s.format);
+  const custom = !f;
+  const fw = custom ? Math.max(0, Number(s.cw) || 0) : f[2];
+  const fh = custom ? Math.max(0, Number(s.ch) || 0) : f[3];
+  const label = custom ? `${fmtNum(fw)}×${fmtNum(fh)} мм` : f[1];
+  const bleed = s.bleed ? 2 : 0;
+  const w = fw + bleed * 2, h = fh + bleed * 2;
+  const qty = Math.max(0, Math.min(1e7, Math.floor(Number(s.qty) || 0)));
+  const perSheet = fitOnSheet(w, h);
+  const sheets = perSheet ? Math.ceil(qty / perSheet) : 0;
+  const paper = db.papers.find(p => p.id === s.paper) || db.papers[0] || null;
+  const sheetsCost = sheets * (paper?.price || 0);
+  const ink = s.double ? cs.ink2 : cs.ink1;
+  const inkCost = sheets * ink;
+  const materials = sheetsCost + inkCost;
+  const extras = db.services.filter(x => s.extras[x.id]?.on).map(x => {
+    const n = Math.max(0, Math.floor(Number(s.extras[x.id].qty) || qty)); // пустое количество = тираж
+    return { ...x, n, cost: x.price * n };
+  });
+  const extrasCost = extras.reduce((t, x) => t + x.cost, 0);
+  const minutes = s.print + s.cut + s.lam;
+  const workCost = minutes / 60 * cs.rate;
+  const cost = materials + extrasCost + workCost;            // себестоимость
+  const keep = 1 - cs.tax / 100;                               // доля после налогов (0,89 при 11%)
+  const profit = profitPct();
+  const denom = keep * (1 - profit / 100);
+  const price = denom > 0 && cost > 0 ? cost / denom : 0;      // X — стоимость заказа для клиента
+  const clean = price * keep;                                  // чистая стоимость: X − налоги
+  const planned = clean - cost;                                // плановая прибыль
+  return {
+    custom, label, fw, fh, bleed, w, h, qty, perSheet, sheets, paper, sheetsCost, ink, inkCost, materials,
+    extras, extrasCost, minutes, workCost, cost, keep, profit, price, clean, planned,
+    perPiece: qty ? price / qty : 0, actualPct: clean > 0 ? planned / clean * 100 : 0
+  };
+}
+const calcTitle = r => `${r.label}, ${r.paper?.name || 'без бумаги'}, ${calcState.double ? 'двусторонняя' : 'односторонняя'}, ${fmtNum(r.qty)} шт.${r.extras.length ? ' + ' + r.extras.map(x => x.name).join(', ') : ''}`;
+const calcSummary = r => `${calcTitle(r)}\nСтоимость: ${money(Math.round(r.price))} (${money(round2(r.perPiece))} за шт.)`;
+
+function calcHero(r) {
+  return `<div class="card calchero">
+      <div><div class="eyebrow">Плановая прибыль</div><div class="calcside positive">${money(round2(r.planned))}</div><div class="sub">${r.actualPct > 0 ? Math.round(r.actualPct) + '% от чистой' : '—'}</div></div>
+      <div class="calcmain"><div class="eyebrow">Стоимость заказа</div><div class="calctotal">${money(Math.round(r.price))}</div><div class="sub">За штуку: <strong>${money(round2(r.perPiece))}</strong></div></div>
+      <div><div class="eyebrow">Чистая стоимость</div><div class="calcside">${money(round2(r.clean))}</div><div class="sub">Стоимость − ${fmtNum(db.calc.tax)}% (налоги)</div></div>
+    </div>
+    <div class="stats">
+      ${stat('Материалы', money(round2(r.materials)), 'file', `Бумага: ${money(round2(r.sheetsCost))} (${r.sheets} л.)<br>Краска: ${money(round2(r.inkCost))}`)}
+      ${stat('Доп. услуги', money(round2(r.extrasCost)), 'plus', `Выбрано: ${r.extras.length}`)}
+      ${stat('Работа', money(round2(r.workCost)), 'check', `${fmtMin(r.minutes)} · ${money(db.calc.rate)}/час`)}
+      ${stat('Себестоимость', money(round2(r.cost)), 'down', 'Все затраты на тираж')}
+    </div>`;
+}
+function calcSheet(r) {
+  return `<div class="calcchips"><div><strong>${money(r.paper?.price || 0)}</strong><span>за лист</span></div><div><strong>${r.perSheet}</strong><span>на листе</span></div><div><strong>${r.sheets}</strong><span>листов</span></div></div>
+    <div class="sub" style="text-align:center">${fmtNum(r.w)} × ${fmtNum(r.h)} мм${r.bleed ? ' (с полями)' : ''}${!r.perSheet ? ' — <span class="bad-text">не помещается на лист SRA3</span>' : ''}</div>`;
+}
+function calcDebug(r) {
+  const lines = [
+    `Изделие: ${fmtNum(r.fw)} × ${fmtNum(r.fh)} мм${r.bleed ? ` + поля по ${r.bleed} мм = ${fmtNum(r.w)} × ${fmtNum(r.h)} мм` : ''}`,
+    `На листе SRA3 ${SRA3[0]}×${SRA3[1]}: ${r.perSheet} шт. → листов: ⌈${fmtNum(r.qty)} / ${r.perSheet || '—'}⌉ = ${r.sheets}`,
+    `Бумага: ${r.sheets} × ${money(r.paper?.price || 0)} = ${money(round2(r.sheetsCost))}`,
+    `Краска: ${r.sheets} × ${money(r.ink)} = ${money(round2(r.inkCost))}`,
+    ...r.extras.map(x => `${x.name}: ${fmtNum(x.n)} × ${money(x.price)} = ${money(round2(x.cost))}`),
+    `Работа: ${r.minutes} мин / 60 × ${money(db.calc.rate)} = ${money(round2(r.workCost))}`,
+    `Себестоимость: ${money(round2(r.cost))}`,
+    `Стоимость заказа = ${money(round2(r.cost))} / (${fmtNum(r.keep)} × ${fmtNum(1 - r.profit / 100)}) = ${money(round2(r.price))}`,
+    `Чистая = стоимость × ${fmtNum(r.keep)} = ${money(round2(r.clean))}; прибыль = чистая − себестоимость = ${money(round2(r.planned))}`
+  ];
+  return esc(lines.join('\n'));
+}
+function calc() {
+  const s = calcState;
+  if (!db.papers.some(p => p.id === s.paper)) s.paper = db.papers[0]?.id || '';
+  for (const k of Object.keys(s.extras)) if (!db.services.some(x => x.id === k)) delete s.extras[k];
+  const r = compute();
+  const seg = (val, label, active) => `<button type="button" class="btn ${active ? 'active' : ''}" data-calc="${val}" aria-pressed="${active}">${label}</button>`;
+  const num = (name, value, label, attrs = '') => `<div class="field"><label for="c-${name}">${label}</label><input id="c-${name}" name="${name}" type="number" value="${esc(value)}" inputmode="numeric" ${attrs}></div>`;
+  const timeCard = key => `<div class="timecard"><div class="flabel">${WORK_LABELS[key]}</div><div class="timeval">${fmtMin(s[key])}</div>
+      <div class="timebtns"><span>ч</span><button type="button" class="ibtn" data-calc="time:${key}:-60" aria-label="${WORK_LABELS[key]}: минус час">${icon('minus')}</button><button type="button" class="ibtn" data-calc="time:${key}:60" aria-label="${WORK_LABELS[key]}: плюс час">${icon('plus')}</button>
+      <span style="margin-left:6px">мин</span><button type="button" class="ibtn" data-calc="time:${key}:-1" aria-label="${WORK_LABELS[key]}: минус минута">${icon('minus')}</button><button type="button" class="ibtn" data-calc="time:${key}:1" aria-label="${WORK_LABELS[key]}: плюс минута">${icon('plus')}</button></div>
+      <div class="sub">${money(Math.round(s[key] / 60 * db.calc.rate))}</div></div>`;
+  const listCard = (k, title, unit) => `<div class="card"><div class="cardhead"><h2>${title}</h2><button class="linkbtn" data-add="${k}">+ Добавить</button></div>
+      ${db[k].map(p => `<div class="lineitem"><div class="body"><strong>${esc(p.name)}</strong><div class="sub">${money(p.price)} ${unit}</div></div>${actions(k, p)}</div>`).join('') || empty('Список пуст')}</div>`;
+  const csField = (k, label) => `<div class="field"><label for="cs-${k}">${label}</label><input id="cs-${k}" type="number" min="${CALC_LIMITS[k][0]}" max="${CALC_LIMITS[k][1]}" step="0.01" inputmode="decimal" value="${esc(db.calc[k])}"></div>`;
+
+  return heading('Калькулятор', 'Цена тиража: раскладка на лист SRA3, бумага, краска, доп. услуги, работа и рентабельность.',
+      `<div class="headactions"><button class="btn" data-act="calccopy">${icon('copy')} Копировать</button><button class="btn primary" data-act="calcincome">${icon('wallet')} В выручку</button></div>`)
+    + `<div id="calc-out" aria-live="polite">${calcHero(r)}</div>
+    <form id="calcform">
+      <div class="calcgrid">
+        <div class="card"><h2>Формат</h2>
+          <div class="segs">${FORMATS.map(([fid, label]) => seg('format:' + fid, label, s.format === fid)).join('')}${seg('format:custom', 'Свой размер', r.custom)}</div>
+          ${r.custom ? `<div class="settingsgrid" style="gap:10px">${num('cw', s.cw, 'Ширина, мм', 'min="1" max="10000"')}${num('ch', s.ch, 'Высота, мм', 'min="1" max="10000"')}</div>` : ''}
+          <label class="check"><input type="checkbox" name="bleed" ${s.bleed ? 'checked' : ''}> Поля под обрез (+2 мм с каждой стороны)</label>
+        </div>
+        <div class="card"><h2>Бумага и параметры</h2>
+          <div class="field"><label for="c-paper">Бумага</label><select id="c-paper" name="paper">${db.papers.map(p => `<option value="${esc(p.id)}" ${p.id === s.paper ? 'selected' : ''}>${esc(p.name)} — ${esc(money(p.price))}/лист</option>`).join('')}</select></div>
+          ${num('qty', s.qty, 'Тираж, шт.', 'min="1" max="10000000" step="1"')}
+          <div class="segs">${seg('sides:1', 'Односторонняя', !s.double)}${seg('sides:2', 'Двусторонняя', s.double)}</div>
+          <div id="calc-sheet">${calcSheet(r)}</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:15px">
+        <div class="cardhead" style="margin-bottom:8px"><h2>Рентабельность</h2><span class="calcside" id="profit-val">${r.profit}%</span></div>
+        <input type="range" name="profit" min="0" max="95" step="1" value="${r.profit}" aria-label="Рентабельность, %">
+        <div class="timegrid">${WORK_KEYS.map(timeCard).join('')}<div class="timecard total"><div class="flabel">Итого работа</div><div class="timeval">${fmtMin(r.minutes)}</div><div class="sub">Стоимость работы</div><div class="calcside" style="font-size:20px">${money(Math.round(r.workCost))}</div></div></div>
+      </div>
+      ${db.services.length ? `<div class="card" style="margin-bottom:15px"><h2>Доп. услуги в заказе</h2><div class="extragrid">${db.services.map(x => {
+        const e = s.extras[x.id] || {};
+        return `<div class="extra ${e.on ? 'on' : ''}"><label class="check"><input type="checkbox" name="ex-on-${esc(x.id)}" ${e.on ? 'checked' : ''}> ${esc(x.name)} <span class="sub" style="margin:0">${money(x.price)}</span></label>
+          ${e.on ? `<input type="number" name="ex-qty-${esc(x.id)}" min="1" step="1" inputmode="numeric" value="${esc(e.qty || '')}" placeholder="Кол-во: ${fmtNum(r.qty)} (тираж)" aria-label="Количество: ${esc(x.name)}" class="extraqty">` : ''}</div>`;
+      }).join('')}</div></div>` : ''}
+    </form>
+    <div class="card" style="margin-bottom:15px"><div class="cardhead" style="margin:0"><div><h2>Подробности расчёта</h2><div class="sub">Промежуточные значения и формула.</div></div><button class="btn" data-act="calcdebug">${s.debug ? 'Скрыть' : 'Показать'}</button></div>
+      ${s.debug ? `<div class="debug" id="calc-debug">${calcDebug(r)}</div>` : ''}</div>
+    <div class="settingsgrid">
+      ${listCard('papers', 'Бумага', 'за лист SRA3')}
+      ${listCard('services', 'Доп. услуги', 'за ед.')}
+      <div class="card"><h2>Настройки расчёта</h2><p>Лист SRA3 ${SRA3[0]}×${SRA3[1]} мм.</p>
+        <div class="settingsgrid" style="gap:0 10px">${csField('ink1', `Краска, 1 сторона, ${sym()}/лист`)}${csField('ink2', `Краска, 2 стороны, ${sym()}/лист`)}${csField('rate', `Час работы, ${sym()}`)}${csField('tax', 'Налоги, %')}${csField('profit', 'Рентабельность по умолчанию, %')}</div>
+        <button class="btn primary" data-act="calcsettings">Сохранить</button></div>
+    </div>`;
+}
+// Обновляем только цифры, чтобы поле ввода не теряло фокус
+function refreshCalc() {
+  const r = compute();
+  $('#calc-out').innerHTML = calcHero(r);
+  $('#calc-sheet').innerHTML = calcSheet(r);
+  $('#profit-val').textContent = r.profit + '%';
+  if ($('#calc-debug')) $('#calc-debug').innerHTML = calcDebug(r);
+  document.querySelectorAll('.extraqty').forEach(i => { i.placeholder = `Кол-во: ${fmtNum(r.qty)} (тираж)`; });
+}
+function readCalc(t) {
+  const s = calcState, n = t.name || '';
+  if (n === 'paper') s.paper = t.value;
+  else if (n === 'qty' || n === 'cw' || n === 'ch') s[n] = t.value;
+  else if (n === 'profit') s.profit = Math.min(95, Math.max(0, Number(t.value) || 0));
+  else if (n === 'bleed') s.bleed = t.checked;
+  else if (n.startsWith('ex-qty-')) { const k = n.slice(7); s.extras[k] = { ...s.extras[k], qty: t.value }; }
+  else if (n.startsWith('ex-on-')) {
+    const k = n.slice(6);
+    if (!!s.extras[k]?.on === t.checked) return;
+    s.extras[k] = { ...s.extras[k], on: t.checked };
+    render();
+    $(`[name="${n}"]`)?.focus();
+    return;
+  } else return;
+  refreshCalc();
+}
+function calcClick(v) {
+  const s = calcState;
+  const [k, a, b] = v.split(':');
+  if (k === 'format' && (a === 'custom' || FORMATS.some(f => f[0] === a))) s.format = a;
+  if (k === 'sides') s.double = a === '2';
+  if (k === 'time' && WORK_KEYS.includes(a)) s[a] = Math.max(0, Math.min(MAX_WORK, s[a] + Number(b)));
+  render();
+  $(`[data-calc="${v}"]`)?.focus();
+}
+
+/* ---------- Настройки и поиск ---------- */
+function settings() {
+  const shareBtn = canShareFiles() ? `<button class="btn" data-act="share">${icon('share')} Поделиться копией</button> ` : '';
+  const storageNote = persisted === true ? 'Браузер не будет очищать эти данные автоматически.' : persisted === false ? 'Браузер может очистить данные при нехватке места или долгом неиспользовании — делайте копии.' : '';
+  return heading('Настройки', 'Управление рабочим пространством и данными.')
+    + `<div class="sectiongrid" style="margin-bottom:15px">${[...types, 'calc'].map(sectionCard).join('')}</div>
+    <div class="settingsgrid">
+      <div class="card"><h2>Точка</h2><p>Название или адрес — показывается в меню и в заголовках.</p>
+        <div class="field"><label for="branch">Название</label><input id="branch" value="${esc(db.branch)}" maxlength="120"></div>
+        <button class="btn primary" data-act="branch">Сохранить</button></div>
+      <div class="card"><h2>Валюта</h2><p>Меняет только знак валюты — суммы не пересчитываются.</p>
+        <div class="field"><label for="currency">Валюта</label><select id="currency">${Object.entries(CURRENCIES).map(([c, [s, n]]) => `<option value="${c}" ${db.currency === c ? 'selected' : ''}>${n} (${s})</option>`).join('')}</select></div></div>
+      <div class="card"><h2>Резервная копия и перенос</h2><p>Данные хранятся только в браузере этого устройства. Последняя копия: ${db.lastBackup ? datefmt(db.lastBackup) : 'ещё не делали'}.</p>
+        <button class="btn" data-act="export">${icon('download')} Экспорт JSON</button> ${shareBtn}<button class="btn" data-act="import">Импорт</button>
+        <div class="notice">Перенос между устройствами: сделайте копию на одном устройстве (например, «Поделиться» → отправить себе), на другом выберите «Импорт» → «Объединить». Свежие правки сохраняются, удалённые записи не возвращаются.${storageNote ? '<br>' + storageNote : ''}</div></div>
+      <div class="card"><h2>Установка PWA</h2><p>После размещения на HTTPS: на iPhone откройте приложение в Safari → Поделиться → На экран «Домой». На компьютере используйте меню установки в браузере.</p>
+        <div class="notice">При первом запуске требуется интернет; после установки сервис-воркера основные функции доступны офлайн.</div></div>
+      <div class="card"><h2>Данные</h2><p>${db.demo ? 'Сейчас активен демонстрационный режим.' : 'Вы работаете со своими данными.'}</p>
+        <button class="btn danger" data-act="start">Очистить все данные</button> <button class="btn" data-act="demo">Загрузить демо</button></div>
+    </div>`;
+}
+const SEARCH_FIELDS = ['name', 'note', 'category', 'phone', 'tg', 'amount'];
+function searchResults() {
+  const q = query.toLocaleLowerCase('ru').trim();
+  const rows = types.flatMap(k => db[k].filter(x => SEARCH_FIELDS.some(f => x[f] !== undefined && String(x[f]).toLocaleLowerCase('ru').includes(q))).map(x => ({ k, x })));
+  return heading('Поиск', `Найдено записей: ${rows.length}`)
+    + `<div class="searchresults">${rows.map(({ k, x }) => `<button class="card searchresult" data-edit="${k}:${esc(x.id)}"><div class="tileicon">${icon(modules[k][1])}</div><div class="body"><strong>${esc(x.name || x.category)}</strong><div class="sub">${modules[k][0]} · ${esc(k === 'finance' ? `${datefmt(x.date)} · ${money(x.amount)}${x.note ? ' · ' + x.note : ''}` : x.note || x.phone || '')}</div></div>${icon('arrow')}</button>`).join('') || empty('Ничего не найдено.')}</div>`;
+}
+
+function render() {
+  nav();
+  const q = query.trim();
+  $('#content').innerHTML = q ? searchResults()
+    : page === 'home' ? home()
+    : page === 'finance' ? finance()
+    : page === 'stock' ? stock()
+    : page === 'calc' ? calc()
+    : page === 'settings' ? settings()
+    : records(page);
+}
+
+/* ---------- Модальные окна ---------- */
+function showModal(html, focusSel) {
+  if ($('#modalback').hidden) lastFocus = document.activeElement;
+  $('#modal').innerHTML = html;
+  $('#modalback').hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('.shell').inert = true;
+  $('#mobilebar').inert = true;
+  setTimeout(() => ((focusSel && $(focusSel)) || $('#modal [data-act=close]'))?.focus(), 50);
+}
+function closeModal() {
+  if ($('#modalback').hidden) return;
+  $('#modalback').hidden = true;
+  document.body.style.overflow = '';
+  $('.shell').inert = false;
+  $('#mobilebar').inert = false;
+  pendingImport = null;
+  if (lastFocus?.isConnected) lastFocus.focus();
+}
+function modalHeader(t) {
+  return `<div class="cardhead"><h2 id="modal-title">${t}</h2><button class="ibtn" data-act="close" aria-label="Закрыть">${icon('close')}</button></div>`;
+}
+function quick() {
+  if (!query.trim() && types.includes(page)) return edit(page);
+  showModal(modalHeader('Быстрая запись') + `<p style="margin-bottom:14px">Что хотите добавить?</p><div class="searchresults">${types.map(k => `<button class="card sectioncard" data-add="${k}"><span class="tileicon">${icon(modules[k][1])}</span><span class="body"><strong>${modules[k][0]}</strong></span>${icon('arrow')}</button>`).join('')}</div>`);
+}
+
+function edit(k, rid, preset = {}) {
+  const old = rid ? db[k].find(x => x.id === rid) : null;
+  if (rid && !old) return;
+  const x = old || { ...defaults[k], ...preset };
+  if (!old && k === 'finance' && !x.date) x.date = date();
+  if (!old && k === 'tasks') x.due = date();
+  const supplierOpts = [['', '— не выбран —'], ...db.suppliers.map(s => [s.id, s.name])];
+  const html = fields[k].map(([n, l, t, opts]) => {
+    const v = esc(x[n] ?? '');
+    const req = required.includes(n) || (n === 'category' && k === 'finance') || (n === 'date' && k === 'finance');
+    const label = t === 'money' ? `${l}, ${sym()}` : l;
+    const attrs = `name="${n}" id="f-${n}" ${req ? 'required' : ''}`;
+    let input;
+    if (t === 'textarea') input = `<textarea ${attrs} maxlength="10000">${v}</textarea>`;
+    else if (t === 'select' || t === 'ref') {
+      const list = t === 'ref' ? supplierOpts : opts;
+      input = `<select ${attrs}>${list.map(([a, b]) => `<option value="${esc(a)}" ${String(x[n] ?? '') === a ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
+    } else {
+      const extra = isNum(t) ? `min="${n === 'amount' ? 0.01 : 0}" max="999999999" step="0.01" inputmode="decimal"`
+        : t === 'tel' ? 'maxlength="40" placeholder="+код страны и номер"'
+        : 'maxlength="250"';
+      input = `<input ${attrs} type="${isNum(t) ? 'number' : t}" value="${v}" ${extra}>`;
+    }
+    return `<div class="field"><label for="f-${n}">${label}</label>${input}</div>`;
+  }).join('');
+  showModal(modalHeader(`${old ? 'Редактировать' : 'Новая запись'} · ${singular[k]}`)
+    + `<form id="recordform">${html}<div class="modalfoot"><button type="button" class="btn" data-act="close">Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form>`,
+    '#recordform input:not([type=date]), #recordform textarea');
+  const f = $('#recordform');
+  if (k === 'finance' && !old) f.elements.type.addEventListener('change', () => { f.elements.category.value = f.elements.type.value === 'income' ? 'Выручка' : 'Материалы'; });
+  f.onsubmit = e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(f));
+    for (const [n, , t] of fields[k]) data[n] = isNum(t) ? round2(data[n]) : String(data[n] ?? '').trim();
+    if (fields[k].some(([n]) => n === 'name') && !data.name) { notify('Укажите название'); return; }
+    if (k === 'finance' && !data.category) { notify('Укажите категорию'); return; }
+    if (old) {
+      const before = old.qty;
+      Object.assign(old, data);
+      touch(old);
+      if (k === 'stock') logStock(old, old.qty - before, 'Правка');
+    } else {
+      const rec = touch({ id: id(), ...data });
+      db[k].unshift(rec);
+      if (k === 'stock') logStock(rec, rec.qty, 'Начальный остаток');
+    }
+    closeModal();
+    if (k === 'finance' && !query.trim()) month = data.date.slice(0, 7);
+    commit('Запись сохранена');
+  };
+}
+
+function remove(k, rid) {
+  const i = db[k].findIndex(x => x.id === rid);
+  if (i < 0) return;
+  const [rec] = db[k].splice(i, 1);
+  db.deleted[rid] = Date.now();
+  commit('Запись удалена', {
+    label: 'Отменить',
+    fn: () => {
+      if (db[k].some(x => x.id === rid)) return;
+      db[k].splice(Math.min(i, db[k].length), 0, touch(rec));
+      delete db.deleted[rid];
+      commit('Запись восстановлена');
+    }
+  });
+}
+
+/* ---------- Заказ поставщикам ---------- */
+const need = x => Math.max(1, Math.ceil(x.min * 2 - x.qty));
+const orderText = items => 'Здравствуйте! Хотим заказать:\n' + items.map(x => `— ${x.name}: ${fmtNum(need(x))} ${x.unit}`).join('\n') + '\nСпасибо!';
+function orderModal() {
+  const groups = new Map();
+  for (const x of low()) {
+    const sid = db.suppliers.some(s => s.id === x.supplier) ? x.supplier : '';
+    if (!groups.has(sid)) groups.set(sid, []);
+    groups.get(sid).push(x);
+  }
+  orderGroups = [...groups.entries()].sort((a, b) => (a[0] === '') - (b[0] === ''));
+  if (!orderGroups.length) { notify('Все материалы в норме'); return; }
+  const share = !!navigator.share;
+  showModal(modalHeader('Заказ поставщикам') + `<p>Сообщения собраны из материалов, которые заканчиваются (количество — до двух минимальных остатков). Текст можно поправить перед отправкой.</p>`
+    + orderGroups.map(([sid, items], i) => {
+      const s = db.suppliers.find(v => v.id === sid);
+      const wa = s && waNumber(s.phone), tg = s && tgName(s.tg);
+      return `<div class="ordergroup"><h3>${s ? esc(s.name) : 'Без поставщика'}</h3>${s ? '' : '<div class="sub">Укажите поставщика в карточке материала, чтобы писать ему напрямую.</div>'}
+        <div class="field"><label for="order-${i}">Сообщение</label><textarea id="order-${i}" rows="6">${esc(orderText(items))}</textarea></div>
+        <div class="btnrow">${wa ? `<button class="btn" data-send="wa:${i}">WhatsApp</button>` : ''}${tg ? `<button class="btn" data-send="tg:${i}">Telegram</button>` : ''}${share ? `<button class="btn" data-send="share:${i}">${icon('share')} Поделиться</button>` : ''}<button class="btn" data-send="copy:${i}">${icon('copy')} Копировать</button></div></div>`;
+    }).join(''));
+}
+function copyText(text, okMsg) {
+  if (!navigator.clipboard) { notify('Копирование недоступно — выделите текст вручную'); return; }
+  navigator.clipboard.writeText(text).then(() => okMsg && notify(okMsg), () => notify('Не удалось скопировать — выделите текст вручную'));
+}
+function sendOrder(kind, i) {
+  const text = $('#order-' + i)?.value || '';
+  const s = db.suppliers.find(v => v.id === orderGroups[i]?.[0]);
+  if (kind === 'wa' && s) window.open(`https://wa.me/${waNumber(s.phone)}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  if (kind === 'tg' && s) { copyText(text, 'Текст скопирован — вставьте его в чат Telegram'); window.open(`https://t.me/${tgName(s.tg)}`, '_blank', 'noopener'); }
+  if (kind === 'share') navigator.share({ text }).catch(() => {});
+  if (kind === 'copy') copyText(text, 'Текст скопирован');
+}
+
+/* ---------- Импорт ---------- */
+$('#importfile').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  let x = null;
+  try { x = normalize(JSON.parse(await f.text())); } catch {}
+  if (!x) { notify('Некорректный файл резервной копии'); return; }
+  const summary = types.map(k => `${modules[k][0].toLowerCase()}: ${x[k].length}`).join(', ');
+  showModal(modalHeader('Импорт резервной копии') + `<p>В файле — ${esc(summary)}.</p>
+    <p style="margin-top:10px"><strong>Объединить</strong> — добавить записи из файла к текущим; при совпадении остаётся более свежая версия. Подходит для переноса между устройствами.</p>
+    <p style="margin-top:8px"><strong>Заменить</strong> — удалить текущие записи и оставить только данные из файла.</p>
+    <div class="modalfoot"><button class="btn" data-act="close">Отмена</button><button class="btn danger" data-act="import-replace">Заменить</button><button class="btn primary" data-act="import-merge">Объединить</button></div>`);
+  pendingImport = x;
+};
+function applyImport(mode) {
+  const x = pendingImport;
+  if (!x) return;
+  const next = mode === 'merge' ? merge(db, x) : x;
+  closeModal();
+  const prev = db;
+  db = next;
+  if (!save()) { db = prev; render(); return; }
+  go('home');
+  notify(mode === 'merge' ? 'Данные объединены' : 'Данные восстановлены');
+}
+
+/* ---------- События ---------- */
+$('#brandmark').innerHTML = icon('printer');
+$('#searchbox').innerHTML = icon('search') + '<input id="search" type="search" placeholder="Поиск по всем данным" aria-label="Поиск">';
+$('#search').addEventListener('input', e => { query = e.target.value; render(); });
+$('#quick').onclick = quick;
+$('#toastbtn').onclick = () => { const fn = toastAction; toastAction = null; $('#toast').hidden = true; fn?.(); };
+$('#modalback').addEventListener('click', e => { if (e.target === $('#modalback')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modalback').hidden) closeModal(); });
+document.addEventListener('submit', e => { if (e.target.id === 'calcform') e.preventDefault(); });
+document.addEventListener('input', e => { if (e.target.closest('#calcform')) readCalc(e.target); });
+document.addEventListener('change', e => {
+  if (e.target.id === 'month') { month = e.target.value; render(); }
+  if (e.target.id === 'currency' && CURRENCIES[e.target.value]) { db.currency = e.target.value; commit('Валюта изменена'); }
+  if (e.target.closest('#calcform')) readCalc(e.target);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.id === 'toastbtn') return;
+  const d = b.dataset;
+  if (d.go) go(d.go);
+  if (d.add) edit(d.add);
+  if (d.edit) { const [k, r] = d.edit.split(':'); edit(k, r); }
+  if (d.delete) { const [k, r] = d.delete.split(':'); remove(k, r); }
+  if (d.adj) { const [r, n] = d.adj.split(':'); adjust(r, Number(n)); }
+  if (d.send) { const [kind, i] = d.send.split(':'); sendOrder(kind, Number(i)); }
+  if (d.done) {
+    const x = db.tasks.find(t => t.id === d.done);
+    if (x) { x.status = x.status === 'done' ? 'open' : 'done'; touch(x); commit(x.status === 'done' ? 'Задача выполнена' : 'Задача возвращена в работу'); }
+  }
+  if (d.filter) { filter = d.filter; render(); }
+  if (d.calc) calcClick(d.calc);
+  switch (d.act) {
+    case 'close': closeModal(); break;
+    case 'branch': { const s = $('#branch').value.trim(); if (s) { db.branch = s.slice(0, 120); commit('Название сохранено'); } break; }
+    case 'calcsettings': {
+      for (const [k, [lo, hi]] of Object.entries(CALC_LIMITS)) {
+        const v = Number($('#cs-' + k)?.value);
+        if (Number.isFinite(v)) db.calc[k] = Math.min(hi, Math.max(lo, v));
+      }
+      calcState.profit = db.calc.profit;
+      commit('Настройки калькулятора сохранены');
+      break;
+    }
+    case 'start':
+      if (confirm('Очистить все записи и начать с нуля? Сначала лучше сделать резервную копию.')) {
+        const { branch, currency } = db;
+        db = { ...fresh(), branch, currency };
+        save(); go('home');
+      }
+      break;
+    case 'demo': if (confirm('Заменить текущие записи демонстрационными?')) { const { currency } = db; db = { ...demo(), currency }; save(); go('home'); } break;
+    case 'export': exportData(); break;
+    case 'share': shareData(); break;
+    case 'import': $('#importfile').click(); break;
+    case 'import-merge': applyImport('merge'); break;
+    case 'import-replace': if (confirm('Удалить текущие записи и заменить данными из файла?')) applyImport('replace'); break;
+    case 'csv': exportCsv(); break;
+    case 'order': orderModal(); break;
+    case 'logtoggle': showAllLog = !showAllLog; render(); break;
+    case 'calcincome': { const r = compute(); if (r.price > 0) edit('finance', null, { amount: Math.round(r.price), note: calcTitle(r) }); else notify('Нечего записывать: стоимость 0'); break; }
+    case 'calccopy': { const r = compute(); if (r.price > 0) copyText(calcSummary(r), 'Расчёт скопирован'); break; }
+    case 'calcdebug': calcState.debug = !calcState.debug; render(); break;
+  }
+});
+
+// Изменения из другой вкладки
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || e.newValue === null) return;
+  try { const n = normalize(JSON.parse(e.newValue)); if (n) { db = n; render(); notify('Данные обновлены в другой вкладке'); } } catch {}
+});
+
+// Смена дня: обновляем экран, а «текущий» месяц в финансах переключаем на новый
+function tick() {
+  if (document.visibilityState !== 'visible') return;
+  const d = date();
+  if (d === lastDay) return;
+  if (month === lastDay.slice(0, 7)) month = d.slice(0, 7);
+  lastDay = d;
+  if (!query.trim()) render();
+}
+document.addEventListener('visibilitychange', tick);
+window.addEventListener('pageshow', tick);
+window.addEventListener('focus', tick);
+setInterval(tick, 15000);
+
+render();
+if (loadError) notify('Не удалось прочитать сохранённые данные. Восстановите резервную копию в настройках.');
+
+// Просим браузер не удалять данные автоматически
+navigator.storage?.persisted?.().then(v => v || navigator.storage.persist?.()).then(v => { persisted = !!v; if (page === 'settings') render(); }).catch(() => {});
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
