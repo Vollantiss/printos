@@ -197,6 +197,28 @@ input[type=range] { width: 100%; accent-color: var(--accent) }
 .supplier-callable .actions .ibtn, .linkrow a { position: relative; z-index: 2 }
 .linkrow { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; font-weight: 650 }
 
+/* Склад */
+.stockgroups { display: grid; gap: 15px }
+.stockgroup .cardhead { margin-bottom: 10px }
+.stockgrouptitle { display: flex; align-items: center; gap: 11px; min-width: 0 }
+.stockgrouptitle .sub { margin-top: 2px }
+.stockgroup .tablewrap { margin: 0 -6px }
+.mobonly { display: none }
+@media (max-width: 720px) {
+  .stockgroup .tablewrap { margin: 0; overflow: visible }
+  .stockgroup .table { min-width: 0 }
+  .stockgroup thead, .stockgroup .st-min { display: none }
+  .stockgroup tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name status" "qty act"; gap: 8px 10px; padding: 13px 0; border-bottom: 1px solid var(--line); align-items: center }
+  .stockgroup tr:last-child { border-bottom: 0; padding-bottom: 0 }
+  .stockgroup .table td { padding: 0; border: 0 }
+  .st-name { grid-area: name } .st-status { grid-area: status; text-align: right } .st-qty { grid-area: qty } .st-act { grid-area: act }
+  .mobonly { display: inline }
+  .filterbar { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px 16px; padding: 0 14px 4px; scrollbar-width: none }
+  .filterbar::-webkit-scrollbar { display: none }
+  .filterbar .btn { flex-shrink: 0; padding: 8px 12px }
+}
+.stockgroup .linkbtn { white-space: nowrap }
+
 /* Пароли */
 .vaultbox { max-width: 520px }
 .vaultbox .btn { margin-top: 6px }
@@ -276,7 +298,7 @@ input[type=range] { width: 100%; accent-color: var(--accent) }
     <div class="asidebottom">
       <div class="navlabel">Система</div>
       <nav id="settingsNav" class="nav" aria-label="Система"></nav>
-      <div class="branch" style="margin-top:15px"><span class="statusdot"></span><strong id="branchname"></strong><small>Локальный режим · v1.0</small></div>
+      <div class="branch" style="margin-top:15px"><span class="statusdot"></span><strong id="branchname"></strong><small>Локальный режим · v1.1</small></div>
     </div>
   </aside>
   <main class="main">
@@ -365,6 +387,18 @@ const DEFAULT_SERVICES = [['Софт-тач ламинация', 18], ['Глян
 const CALC_DEFAULTS = { ink1: 20, ink2: 40, rate: 1000, tax: 11, profit: 55 };
 const CALC_LIMITS = { ink1: [0, 1e6], ink2: [0, 1e6], rate: [0, 1e7], tax: [0, 90], profit: [0, 95] };
 
+// Категории склада: [ключ, название, иконка, единица по умолчанию, слова для автоопределения по названию]
+const STOCK_CATS = [
+  ['paper', 'Бумага и картон', 'file', 'пачка', /бумаг|меловк|офсет|картон|nevia|невия|дизайнерск|крафт|ватман|калька|(^|\s)л[её]н(\s|$)|самоклей/i],
+  ['film', 'Плёнка и ламинация', 'copy', 'рулон', /пл[её]нк|ламин|пакет.*лам|софт.?тач|оракал|винил/i],
+  ['ink', 'Тонер и краска', 'printer', 'шт.', /тонер|картридж|краск|чернил|девелопер|барабан|фотобарабан|drum/i],
+  ['binding', 'Переплёт и постпечать', 'note', 'упак.', /пружин|переплёт|переплет|обложк|люверс|скоб|степлер|скрепк|магнит|ленточ|шнур/i],
+  ['consumable', 'Расходники', 'box', 'шт.', /нож|лезви|клей|скотч|фольг|коврик|салфет|чистящ|ракел|лента/i],
+  ['other', 'Прочее', 'more', 'шт.', null]
+];
+const catOf = v => STOCK_CATS.find(c => c[0] === v) || STOCK_CATS[STOCK_CATS.length - 1];
+const guessCat = name => (STOCK_CATS.find(c => c[4] && c[4].test(String(name || ''))) || STOCK_CATS[STOCK_CATS.length - 1])[0];
+
 const modules = {
   home: ['Главная', 'home'], finance: ['Финансы', 'wallet'], stock: ['Склад', 'box'], suppliers: ['Поставщики', 'users'],
   tasks: ['Задачи', 'check'], equipment: ['Оборудование', 'printer'], notes: ['База знаний', 'note'],
@@ -376,7 +410,7 @@ const allTypes = [...types, 'papers', 'services', 'passwords'];
 // [поле, подпись, тип, варианты]; тип money — число в валюте, ref — ссылка на поставщика
 const fields = {
   finance: [['type', 'Тип', 'select', [['income', 'Поступление'], ['expense', 'Расход']]], ['date', 'Дата', 'date'], ['amount', 'Сумма', 'money'], ['method', 'Способ оплаты', 'select', METHODS], ['category', 'Категория', 'text'], ['note', 'Комментарий', 'textarea']],
-  stock: [['name', 'Материал', 'text'], ['unit', 'Единица измерения', 'text'], ['qty', 'Остаток', 'number'], ['min', 'Минимальный остаток', 'number'], ['supplier', 'Поставщик', 'ref'], ['note', 'Примечание', 'textarea']],
+  stock: [['name', 'Материал', 'text'], ['cat', 'Категория', 'select', STOCK_CATS.map(c => [c[0], c[1]])], ['unit', 'Единица измерения', 'text'], ['qty', 'Остаток', 'number'], ['min', 'Минимальный остаток', 'number'], ['supplier', 'Поставщик', 'ref'], ['note', 'Примечание', 'textarea']],
   suppliers: [['name', 'Название / имя', 'text'], ['phone', 'Телефон', 'tel'], ['tg', 'Telegram (@username)', 'text'], ['category', 'Что поставляет', 'text'], ['note', 'Условия, цены, ссылки', 'textarea']],
   tasks: [['name', 'Задача', 'text'], ['due', 'Срок', 'date'], ['status', 'Статус', 'select', [['open', 'В работе'], ['done', 'Готово']]], ['note', 'Описание', 'textarea']],
   equipment: [['name', 'Название оборудования', 'text'], ['status', 'Состояние', 'select', [['Работает', 'Работает'], ['Требует ТО', 'Требует ТО'], ['Ремонт', 'Ремонт']]], ['service', 'Следующее ТО', 'date'], ['note', 'Настройки, неисправности, история', 'textarea']],
@@ -386,7 +420,7 @@ const fields = {
   passwords: [['service', 'Сервис', 'text'], ['login', 'Логин', 'text'], ['password', 'Пароль', 'text'], ['url', 'Ссылка', 'text'], ['note', 'Заметка', 'textarea']]
 };
 const required = ['name', 'amount', 'type', 'qty', 'min', 'unit', 'status', 'price'];
-const defaults = { finance: { type: 'income', category: 'Выручка', method: '' }, stock: { unit: 'пачка', qty: 0, min: 0 }, tasks: { status: 'open' }, equipment: { status: 'Работает' }, papers: { price: 0 }, services: { price: 0 } };
+const defaults = { finance: { type: 'income', category: 'Выручка', method: '' }, stock: { cat: 'paper', unit: 'пачка', qty: 0, min: 0 }, tasks: { status: 'open' }, equipment: { status: 'Работает' }, papers: { price: 0 }, services: { price: 0 } };
 const singular = { finance: 'операция', stock: 'материал', suppliers: 'поставщик', tasks: 'задача', equipment: 'оборудование', notes: 'заметка', papers: 'бумага', services: 'доп. услуга' };
 const isNum = t => t === 'number' || t === 'money';
 
@@ -417,7 +451,7 @@ function normRecord(k, r) {
       if (!Number.isFinite(num) || num < 0 || num > 1e12) return null;
       out[n] = num;
     } else if (t === 'select') {
-      if (v === undefined) out[n] = opts[0][0];
+      if (v === undefined) out[n] = k === 'stock' && n === 'cat' ? guessCat(r.name) : opts[0][0];
       else if (opts.some(([a]) => a === v)) out[n] = v;
       else return null;
     } else if (t === 'date') {
@@ -802,18 +836,32 @@ function monthpick() {
   return `<select class="month" id="month" aria-label="Месяц">${[...opts].sort().reverse().map(m => `<option value="${esc(m)}" ${month === m ? 'selected' : ''}>${cap(fmtDate(m + '-01', { month: 'long', year: 'numeric' }))}</option>`).join('')}</select>`;
 }
 
+function stockRow(x) {
+  const meta = [supplierName(x.supplier), x.note].filter(Boolean).map(esc).join(' · ');
+  return `<tr><td class="st-name"><strong>${esc(x.name)}</strong><div class="sub"><span class="mobonly">Мин. ${fmtNum(x.min)} ${esc(x.unit)}${meta ? ' · ' : ''}</span>${meta}</div></td>
+    <td class="st-qty"><div class="qtyctl"><button class="ibtn" data-adj="${esc(x.id)}:-1" aria-label="Списать 1: ${esc(x.name)}">${icon('minus')}</button><span>${fmtNum(x.qty)} ${esc(x.unit)}</span><button class="ibtn" data-adj="${esc(x.id)}:1" aria-label="Добавить 1: ${esc(x.name)}">${icon('plus')}</button></div></td>
+    <td class="st-min">${fmtNum(x.min)} ${esc(x.unit)}</td><td class="st-status"><span class="tag ${isLow(x) ? 'warn' : 'good'}">${isLow(x) ? 'Пополнить' : 'В норме'}</span></td><td class="st-act">${actions('stock', x)}</td></tr>`;
+}
 function stock() {
   const lows = low();
-  const rows = db.stock.filter(x => filter !== 'low' || isLow(x));
   const extra = `<div class="headactions">${lows.length ? `<button class="btn" data-act="order">${icon('send')} Заказать</button>` : ''}<button class="btn primary" data-add="stock">${icon('plus')} Материал</button></div>`;
-  return heading('Склад', 'Контролируйте материалы и минимальные остатки.', extra)
-    + filters([['all', 'Все материалы'], ['low', `Заканчиваются (${lows.length})`]])
-    + table(['Материал', 'Остаток', 'Минимум', 'Статус'], rows.map(x => {
-      const meta = [supplierName(x.supplier), x.note].filter(Boolean).map(esc).join(' · ');
-      return `<tr><td><strong>${esc(x.name)}</strong>${meta ? `<div class="sub">${meta}</div>` : ''}</td>
-        <td><div class="qtyctl"><button class="ibtn" data-adj="${esc(x.id)}:-1" aria-label="Списать 1: ${esc(x.name)}">${icon('minus')}</button><span>${fmtNum(x.qty)} ${esc(x.unit)}</span><button class="ibtn" data-adj="${esc(x.id)}:1" aria-label="Добавить 1: ${esc(x.name)}">${icon('plus')}</button></div></td>
-        <td>${fmtNum(x.min)} ${esc(x.unit)}</td><td><span class="tag ${isLow(x) ? 'warn' : 'good'}">${isLow(x) ? 'Пополнить' : 'В норме'}</span></td><td>${actions('stock', x)}</td></tr>`;
-    }))
+  const count = c => db.stock.filter(x => x.cat === c).length;
+  const chips = [['all', `Все (${db.stock.length})`], ['low', `Заканчиваются (${lows.length})`],
+    ...STOCK_CATS.filter(c => count(c[0]) || filter === 'cat:' + c[0]).map(c => ['cat:' + c[0], `${c[1]} (${count(c[0])})`])];
+  const onlyCat = filter.startsWith('cat:') ? filter.slice(4) : '';
+  const cats = STOCK_CATS.filter(c => !onlyCat || c[0] === onlyCat);
+  const sections = cats.map(([c, title, ic]) => {
+    const items = db.stock.filter(x => x.cat === c && (filter !== 'low' || isLow(x))).sort((a, b) => (isLow(b) - isLow(a)) || a.name.localeCompare(b.name, 'ru'));
+    if (!items.length && !onlyCat) return '';
+    const lowN = items.filter(isLow).length;
+    return `<section class="card stockgroup"><div class="cardhead"><div class="stockgrouptitle"><span class="tileicon">${icon(ic)}</span><div><h2>${title}</h2><div class="sub">${items.length} ${plural(items.length, 'позиция', 'позиции', 'позиций')}${lowN ? ` · <span class="bad-text">пополнить: ${lowN}</span>` : ''}</div></div></div><button class="linkbtn" data-addcat="${c}">+ Добавить</button></div>
+      ${items.length ? `<div class="tablewrap"><table class="table"><thead><tr><th>Материал</th><th>Остаток</th><th>Минимум</th><th>Статус</th><th></th></tr></thead><tbody>${items.map(stockRow).join('')}</tbody></table></div>` : empty('В этой категории пока пусто.')}</section>`;
+  }).join('');
+  const none = !db.stock.length
+    ? `<div class="card">${empty('Склад пуст. Добавьте первый материал — бумага, плёнка, тонер и другое разложатся по категориям сами.')}<div class="btnrow" style="justify-content:center">${STOCK_CATS.slice(0, 5).map(c => `<button class="btn" data-addcat="${c[0]}">${icon(c[2])} ${c[1]}</button>`).join('')}</div></div>`
+    : sections || `<div class="card">${empty('Все материалы в норме.')}</div>`;
+  return heading('Склад', 'Материалы по категориям, остатки и минимумы для заказа.', extra)
+    + filters(chips) + `<div class="stockgroups">${none}</div>`
     + stockHistory();
 }
 function stockHistory() {
@@ -1239,6 +1287,16 @@ function edit(k, rid, preset = {}) {
     + `<form id="recordform">${html}<div class="modalfoot"><button type="button" class="btn" data-act="close">Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form>`,
     '#recordform input:not([type=date]), #recordform textarea');
   const f = $('#recordform');
+  if (k === 'stock' && !old) {
+    let catTouched = !!preset.cat, unitTouched = false;
+    f.elements.cat.addEventListener('change', () => { catTouched = true; if (!unitTouched) f.elements.unit.value = catOf(f.elements.cat.value)[3]; });
+    f.elements.unit.addEventListener('input', () => { unitTouched = true; });
+    f.elements.name.addEventListener('input', () => {
+      if (catTouched) return;
+      const c = guessCat(f.elements.name.value);
+      if (c !== 'other' || !f.elements.name.value.trim()) { f.elements.cat.value = c === 'other' ? 'paper' : c; if (!unitTouched) f.elements.unit.value = catOf(f.elements.cat.value)[3]; }
+    });
+  }
   if (k === 'finance' && !old) f.elements.type.addEventListener('change', () => { f.elements.category.value = f.elements.type.value === 'income' ? 'Выручка' : 'Материалы'; });
   f.onsubmit = e => {
     e.preventDefault();
@@ -1376,6 +1434,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.go) go(d.go);
   if (d.add) edit(d.add);
+  if (d.addcat) edit('stock', null, { cat: d.addcat, unit: catOf(d.addcat)[3] });
   if (d.edit) { const [k, r] = d.edit.split(':'); edit(k, r); }
   if (d.delete) { const [k, r] = d.delete.split(':'); remove(k, r); }
   if (d.adj) { const [r, n] = d.adj.split(':'); adjust(r, Number(n)); }
