@@ -477,7 +477,7 @@ function normLog(e) {
 function normalize(x) {
   if (!x || typeof x !== 'object' || ![1, 2, 3].includes(x.version)) return null;
   const out = fresh();
-  out.demo = x.demo === true;
+  out.demo = false;
   if (typeof x.branch === 'string' && x.branch.trim()) out.branch = x.branch.trim().slice(0, 120);
   if (CURRENCIES[x.currency]) out.currency = x.currency;
   if (isDate(x.lastBackup)) out.lastBackup = x.lastBackup;
@@ -530,7 +530,7 @@ function merge(a, b) {
 
 /* ---------- Хранение ---------- */
 const VAULT_KEY = 'printos.vault';           // старый зашифрованный раздел (v0.4)
-const RESET_KEY = 'printos.reset';           // отметка, что данные v0.x уже обнулены
+const RESET_KEY = 'printos.reset';           // отметка обнуления из v1.0 (больше не используется)
 const SNAP_KEY = 'printos.before-reset';     // копия данных до обнуления (на всякий случай)
 const mainJson = d => { const { legacyVault, ...rest } = d; return JSON.stringify(rest); };
 function readStored() {
@@ -541,17 +541,6 @@ function readStored() {
   delete n.legacyVault;
   return n;
 }
-// v1.0: один раз обнуляем всё, что накопилось в прототипе (демо и тестовые записи). Старое сохраняем отдельной копией.
-try {
-  if (localStorage.getItem(RESET_KEY) !== '1') {
-    const m = localStorage.getItem(KEY), v = localStorage.getItem(VAULT_KEY);
-    let onlyDemo = false;
-    try { onlyDemo = !v && JSON.parse(m).demo === true; } catch {}
-    if ((m || v) && !onlyDemo) localStorage.setItem(SNAP_KEY, JSON.stringify({ at: date(), main: m, vault: v }));
-    [KEY, VAULT_KEY, KEY + '.broken', VAULT_KEY + '.broken'].forEach(k => localStorage.removeItem(k));
-    localStorage.setItem(RESET_KEY, '1');
-  }
-} catch {}
 let db, loadError = false;
 try {
   db = readStored();
@@ -561,6 +550,27 @@ try {
   try { const raw = localStorage.getItem(KEY); if (raw) localStorage.setItem(KEY + '.broken', raw); } catch {}
   db = fresh();
 }
+// Возврат записей, которые v1.0 успела отложить при обнулении: сливаем их с текущими, пароли — в старое хранилище для переноса
+try {
+  const snap = JSON.parse(localStorage.getItem(SNAP_KEY) || 'null');
+  if (snap && !loadError) {
+    let old = null;
+    try { old = snap.main ? normalize(JSON.parse(snap.main)) : null; } catch {}
+    if (old) {
+      delete old.legacyVault;
+      const empty = !allTypes.filter(k => k !== 'papers' && k !== 'services').some(k => db[k].length);
+      const keep = { branch: db.branch, currency: db.currency };
+      db = merge(db, old);
+      if (empty || keep.branch === 'Моя типография') { db.branch = old.branch; db.currency = old.currency; db.calc = old.calc; }
+      else Object.assign(db, keep);
+      localStorage.setItem(KEY, mainJson(db));
+    }
+    if (snap.vault && !localStorage.getItem(VAULT_KEY)) localStorage.setItem(VAULT_KEY, snap.vault);
+    localStorage.removeItem(SNAP_KEY);
+    localStorage.removeItem(RESET_KEY);
+  }
+} catch {}
+const legacyLocal = () => { try { return normVault(JSON.parse(localStorage.getItem(VAULT_KEY))); } catch { return null; } };
 function snapshot() {
   try { const x = JSON.parse(localStorage.getItem(SNAP_KEY)); return x && typeof x === 'object' ? x : null; } catch { return null; }
 }
@@ -645,7 +655,7 @@ function table(headers, rows) {
 }
 function sectionCard(k) {
   const n = k === 'vault' ? db.passwords.length : db[k]?.length || 0;
-  const sub = k === 'calc' ? 'Стоимость тиража' : `${n} ${plural(n, 'запись', 'записи', 'записей')}`;
+  const sub = k === 'vault' && legacyLocal() ? 'Есть старые пароли для переноса' : k === 'calc' ? 'Стоимость тиража' : `${n} ${plural(n, 'запись', 'записи', 'записей')}`;
   return `<button class="card sectioncard" data-go="${k}"><span class="tileicon">${icon(modules[k][1])}</span><span class="body"><strong>${modules[k][0]}</strong><span class="sub">${sub}</span></span>${icon('arrow')}</button>`;
 }
 
@@ -1134,6 +1144,7 @@ async function legacySubmit(f) {
   const have = new Set(db.passwords.map(x => x.id));
   let added = 0;
   for (const r of items) if (!have.has(r.id)) { db.passwords.push(r); added++; }
+  if (legacyLocal()?.ct === v.ct) localStorage.removeItem(VAULT_KEY);
   closeModal();
   commit(`Перенесено паролей: ${added}`);
 }
@@ -1155,7 +1166,10 @@ const vaultMatch = (x, q) => !q || [x.service, x.login, x.url, x.note].some(v =>
 function vaultPage() {
   const intro = 'Логины и пароли точки. Хранятся на этом устройстве и в резервной копии в открытом виде — не оставляйте PrintOS открытым на чужих устройствах.';
   const extra = `<div class="headactions"><button class="btn primary" data-act="vaultadd">${icon('plus')} Аккаунт</button></div>`;
-  return heading('Пароли', intro, extra)
+  const lg = legacyLocal();
+  const legacyCard = lg ? `<div class="card vaultbox" style="margin-bottom:15px"><h2>${icon('lock')} Старые пароли</h2><p style="margin-top:8px">Пароли из прошлой версии зашифрованы мастер-паролем. Введите его один раз — они перенесутся сюда, и мастер-пароль больше не понадобится.</p>
+      <div class="btnrow" style="margin-top:6px"><button class="btn primary" data-act="legacyopen">Перенести</button><button class="btn danger" data-act="legacydrop">Удалить старые</button></div></div>` : '';
+  return heading('Пароли', intro, extra) + legacyCard
     + `<div class="vaulttools"><label class="search">${icon('search')}<input id="vaultsearch" type="search" placeholder="Поиск по сервису, логину, заметке" aria-label="Поиск по паролям" value="${esc(vaultUI.q)}" autocomplete="off"></label><span class="sub" style="margin:0">Записей: ${db.passwords.length}</span></div>
     <div id="vaultlist">${vaultList()}</div>`;
 }
@@ -1474,6 +1488,8 @@ document.addEventListener('click', e => {
         save(); go('home');
       }
       break;
+    case 'legacyopen': { const v = legacyLocal(); if (v) legacyModal(v); break; }
+    case 'legacydrop': if (confirm('Удалить старые зашифрованные пароли без возможности восстановления?')) { localStorage.removeItem(VAULT_KEY); render(); notify('Старые пароли удалены'); } break;
     case 'snapget': downloadSnapshot(); break;
     case 'snapdel': if (confirm('Удалить старые данные до обнуления без возможности восстановления?')) { localStorage.removeItem(SNAP_KEY); render(); notify('Старые данные удалены'); } break;
     case 'export': exportData(); break;
