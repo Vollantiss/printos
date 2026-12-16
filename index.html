@@ -276,7 +276,7 @@ input[type=range] { width: 100%; accent-color: var(--accent) }
     <div class="asidebottom">
       <div class="navlabel">Система</div>
       <nav id="settingsNav" class="nav" aria-label="Система"></nav>
-      <div class="branch" style="margin-top:15px"><span class="statusdot"></span><strong id="branchname"></strong><small>Локальный режим · v0.4</small></div>
+      <div class="branch" style="margin-top:15px"><span class="statusdot"></span><strong id="branchname"></strong><small>Локальный режим · v1.0</small></div>
     </div>
   </aside>
   <main class="main">
@@ -345,12 +345,13 @@ const cap = s => s ? s[0].toLocaleUpperCase('ru') + s.slice(1) : s;
 const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
 const fmtNum = n => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(Number(n) || 0);
 const id = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
 const ID_RE = /^[\w-]{1,80}$/;
 const B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 
 /* ---------- Модель данных ---------- */
 const KEY = 'printos.v1';          // ключ хранилища не меняем, чтобы не потерять данные v0.2
-const DATA_VERSION = 2;
+const DATA_VERSION = 3;
 const LOG_LIMIT = 3000;
 const CURRENCIES = { RUB: ['₽', 'Российский рубль'], UZS: ['сум', 'Узбекский сум'], EUR: ['€', 'Евро'], USD: ['$', 'Доллар США'], KZT: ['₸', 'Казахстанский тенге'] };
 const METHODS = [['', 'Не указан'], ['cash', 'Наличные'], ['card', 'Карта'], ['transfer', 'Перевод']];
@@ -370,7 +371,7 @@ const modules = {
   calc: ['Калькулятор', 'calc'], vault: ['Пароли', 'key'], settings: ['Настройки', 'settings']
 };
 const types = ['finance', 'stock', 'suppliers', 'tasks', 'equipment', 'notes']; // разделы с записями
-const allTypes = [...types, 'papers', 'services'];
+const allTypes = [...types, 'papers', 'services', 'passwords'];
 
 // [поле, подпись, тип, варианты]; тип money — число в валюте, ref — ссылка на поставщика
 const fields = {
@@ -381,7 +382,8 @@ const fields = {
   equipment: [['name', 'Название оборудования', 'text'], ['status', 'Состояние', 'select', [['Работает', 'Работает'], ['Требует ТО', 'Требует ТО'], ['Ремонт', 'Ремонт']]], ['service', 'Следующее ТО', 'date'], ['note', 'Настройки, неисправности, история', 'textarea']],
   notes: [['name', 'Заголовок', 'text'], ['category', 'Категория', 'text'], ['note', 'Содержание', 'textarea']],
   papers: [['name', 'Название бумаги', 'text'], ['price', 'Цена за лист SRA3', 'money']],
-  services: [['name', 'Название услуги', 'text'], ['price', 'Цена за единицу', 'money']]
+  services: [['name', 'Название услуги', 'text'], ['price', 'Цена за единицу', 'money']],
+  passwords: [['service', 'Сервис', 'text'], ['login', 'Логин', 'text'], ['password', 'Пароль', 'text'], ['url', 'Ссылка', 'text'], ['note', 'Заметка', 'textarea']]
 };
 const required = ['name', 'amount', 'type', 'qty', 'min', 'unit', 'status', 'price'];
 const defaults = { finance: { type: 'income', category: 'Выручка', method: '' }, stock: { unit: 'пачка', qty: 0, min: 0 }, tasks: { status: 'open' }, equipment: { status: 'Работает' }, papers: { price: 0 }, services: { price: 0 } };
@@ -394,25 +396,8 @@ const fresh = () => ({
   // постоянные id, чтобы при объединении копий с разных устройств значения по умолчанию не дублировались
   papers: DEFAULT_PAPERS.map(([name, price], i) => ({ id: 'paper-' + (i + 1), name, price, updatedAt: 0 })),
   services: DEFAULT_SERVICES.map(([name, price], i) => ({ id: 'service-' + (i + 1), name, price, updatedAt: 0 })),
-  stockLog: [], deleted: {},
-  vault: null // зашифрованный раздел «Пароли»; хранится под отдельным ключом localStorage
+  passwords: [], stockLog: [], deleted: {}
 });
-
-const demo = () => {
-  const d = { ...fresh(), demo: true };
-  const sup = { id: id(), name: 'Демо-поставщик бумаги', phone: '', tg: '', category: 'Бумага и картон', note: 'Пример карточки поставщика' };
-  d.finance = [[0, 'income', 12450, 'cash', 'Выручка', 'Дневная касса'], [-1, 'income', 18300, 'card', 'Выручка', ''], [-2, 'income', 9800, 'cash', 'Выручка', ''], [-3, 'income', 15600, 'transfer', 'Выручка', ''], [0, 'expense', 3200, 'card', 'Материалы', 'Бумага']]
-    .map(([o, type, amount, method, category, note]) => ({ id: id(), date: shift(o), type, amount, method, category, note }));
-  d.stock = [['Бумага мелованная 300 г/м²', 'пачка', 2, 3, sup.id], ['Бумага A4 80 г/м²', 'пачка', 12, 5, sup.id], ['Плёнка для ламинации A4', 'упак.', 1, 2, ''], ['Тонер Black', 'шт.', 4, 1, '']]
-    .map(([name, unit, qty, min, supplier]) => ({ id: id(), name, unit, qty, min, supplier, note: '' }));
-  d.suppliers = [sup];
-  d.tasks = [{ id: id(), name: 'Заказать мелованную бумагу', due: shift(0), status: 'open', note: '' }, { id: id(), name: 'Проверить остатки плёнки', due: shift(1), status: 'open', note: '' }];
-  d.equipment = [{ id: id(), name: 'Демо: печатная машина', status: 'Работает', service: '', note: 'Цветная цифровая печать (пример)' }];
-  d.notes = [{ id: id(), name: 'Требования к макету', category: 'Печать', note: 'Размер в размер, вылеты по 2 мм с каждой стороны.' }];
-  const now = Date.now();
-  allTypes.forEach(k => d[k].forEach(r => { r.updatedAt = now; }));
-  return d;
-};
 
 function normVault(v) {
   if (!v || typeof v !== 'object' || v.v !== 1) return null;
@@ -443,7 +428,7 @@ function normRecord(k, r) {
       out[n] = typeof v === 'string' && ID_RE.test(v) ? v : '';
     } else {
       if (v !== undefined && v !== null && typeof v !== 'string' && typeof v !== 'number') return null;
-      out[n] = String(v ?? '').slice(0, t === 'textarea' ? 10000 : 250);
+      out[n] = String(v ?? '').slice(0, t === 'textarea' ? 10000 : k === 'passwords' ? 2000 : 250);
     }
   }
   out.updatedAt = Number.isFinite(r.updatedAt) ? r.updatedAt : 0;
@@ -456,7 +441,7 @@ function normLog(e) {
   return { id: e.id, at: e.at, stockId: String(e.stockId ?? '').slice(0, 80), name: String(e.name ?? '').slice(0, 250), delta, qty, note: String(e.note ?? '').slice(0, 60) };
 }
 function normalize(x) {
-  if (!x || typeof x !== 'object' || ![1, 2].includes(x.version)) return null;
+  if (!x || typeof x !== 'object' || ![1, 2, 3].includes(x.version)) return null;
   const out = fresh();
   out.demo = x.demo === true;
   if (typeof x.branch === 'string' && x.branch.trim()) out.branch = x.branch.trim().slice(0, 120);
@@ -469,7 +454,7 @@ function normalize(x) {
     }
   }
   for (const k of allTypes) {
-    if (x[k] === undefined && (k === 'papers' || k === 'services')) continue; // в v1 калькулятора не было — остаются значения по умолчанию
+    if (x[k] === undefined && (k === 'papers' || k === 'services' || k === 'passwords')) continue; // в старых версиях этих разделов не было
     if (!Array.isArray(x[k]) || x[k].length > 50000) return null;
     out[k] = [];
     const seen = new Set();
@@ -479,10 +464,8 @@ function normalize(x) {
       if (!seen.has(n.id)) { seen.add(n.id); out[k].push(n); }
     }
   }
-  if (x.vault !== undefined && x.vault !== null) {
-    out.vault = normVault(x.vault);
-    if (!out.vault) return null;
-  }
+  // зашифрованные пароли из копий v0.4 — переносятся отдельно после ввода старого мастер-пароля
+  if (x.vault) out.legacyVault = normVault(x.vault);
   if (Array.isArray(x.stockLog)) out.stockLog = x.stockLog.map(normLog).filter(Boolean).slice(0, LOG_LIMIT);
   if (x.deleted && typeof x.deleted === 'object') {
     for (const [k, v] of Object.entries(x.deleted)) if (ID_RE.test(k) && Number.isFinite(v)) out.deleted[k] = v;
@@ -506,39 +489,54 @@ function merge(a, b) {
   const logs = new Map([...a.stockLog, ...b.stockLog].map(e => [e.id, e]));
   out.stockLog = [...logs.values()].sort((x, y) => y.at.localeCompare(x.at)).slice(0, LOG_LIMIT);
   out.deleted = del;
-  out.demo = a.demo && b.demo;
-  // Пароли зашифрованы, поэтому слить их без мастер-пароля нельзя: оставляем свои, а пароли из копии объединяем отдельно (vaultMergeModal)
-  out.vault = a.vault || b.vault || null;
+  out.demo = false;
+  delete out.legacyVault;
   return out;
 }
 
 /* ---------- Хранение ---------- */
-// Пароли лежат под отдельным ключом: старая версия приложения, открытая в другой вкладке, не сотрёт их при сохранении
-const VAULT_KEY = 'printos.vault';
-const mainJson = d => { const { vault, ...rest } = d; return JSON.stringify(rest); };
-function readVault() {
-  const raw = localStorage.getItem(VAULT_KEY);
-  if (raw === null) return null;
-  const v = normVault(JSON.parse(raw));
-  if (!v) throw new Error('format');
-  return v;
-}
+const VAULT_KEY = 'printos.vault';           // старый зашифрованный раздел (v0.4)
+const RESET_KEY = 'printos.reset';           // отметка, что данные v0.x уже обнулены
+const SNAP_KEY = 'printos.before-reset';     // копия данных до обнуления (на всякий случай)
+const mainJson = d => { const { legacyVault, ...rest } = d; return JSON.stringify(rest); };
 function readStored() {
   const raw = localStorage.getItem(KEY);
   if (raw === null) return null;
   const n = normalize(JSON.parse(raw));
   if (!n) throw new Error('format');
-  n.vault = readVault();
+  delete n.legacyVault;
   return n;
 }
+// v1.0: один раз обнуляем всё, что накопилось в прототипе (демо и тестовые записи). Старое сохраняем отдельной копией.
+try {
+  if (localStorage.getItem(RESET_KEY) !== '1') {
+    const m = localStorage.getItem(KEY), v = localStorage.getItem(VAULT_KEY);
+    let onlyDemo = false;
+    try { onlyDemo = !v && JSON.parse(m).demo === true; } catch {}
+    if ((m || v) && !onlyDemo) localStorage.setItem(SNAP_KEY, JSON.stringify({ at: date(), main: m, vault: v }));
+    [KEY, VAULT_KEY, KEY + '.broken', VAULT_KEY + '.broken'].forEach(k => localStorage.removeItem(k));
+    localStorage.setItem(RESET_KEY, '1');
+  }
+} catch {}
 let db, loadError = false;
 try {
   db = readStored();
-  if (!db) { db = demo(); db.vault = readVault(); localStorage.setItem(KEY, mainJson(db)); }
+  if (!db) { db = fresh(); localStorage.setItem(KEY, mainJson(db)); }
 } catch (e) {
   loadError = true;
-  for (const k of [KEY, VAULT_KEY]) try { const raw = localStorage.getItem(k); if (raw) localStorage.setItem(k + '.broken', raw); } catch {}
+  try { const raw = localStorage.getItem(KEY); if (raw) localStorage.setItem(KEY + '.broken', raw); } catch {}
   db = fresh();
+}
+function snapshot() {
+  try { const x = JSON.parse(localStorage.getItem(SNAP_KEY)); return x && typeof x === 'object' ? x : null; } catch { return null; }
+}
+function downloadSnapshot() {
+  const x = snapshot();
+  if (!x) return;
+  let main = {};
+  try { main = JSON.parse(x.main) || {}; } catch {}
+  try { if (x.vault) main.vault = JSON.parse(x.vault); } catch {}
+  download(new Blob([JSON.stringify(main, null, 2)], { type: 'application/json' }), `printos-old-${x.at || date()}.json`);
 }
 
 let page = 'home', month = date().slice(0, 7), query = '', filter = 'all', lastDay = date();
@@ -547,8 +545,6 @@ const calcState = { format: 'card', cw: 100, ch: 100, bleed: true, qty: 500, dou
 
 function save() {
   try {
-    if (db.vault) localStorage.setItem(VAULT_KEY, JSON.stringify(db.vault));
-    else if (!loadError) localStorage.removeItem(VAULT_KEY);
     localStorage.setItem(KEY, mainJson(db));
     return true;
   } catch (e) {
@@ -614,7 +610,8 @@ function table(headers, rows) {
   return `<div class="card tablewrap"><table class="table"><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${rows.join('')}</tbody></table>${rows.length ? '' : empty()}</div>`;
 }
 function sectionCard(k) {
-  const sub = k === 'calc' ? 'Стоимость тиража' : k === 'vault' ? (db.vault ? (vault.key ? 'Открыто' : 'Зашифровано') : 'Не настроено') : `${db[k].length} записей`;
+  const n = k === 'vault' ? db.passwords.length : db[k]?.length || 0;
+  const sub = k === 'calc' ? 'Стоимость тиража' : `${n} ${plural(n, 'запись', 'записи', 'записей')}`;
   return `<button class="card sectioncard" data-go="${k}"><span class="tileicon">${icon(modules[k][1])}</span><span class="body"><strong>${modules[k][0]}</strong><span class="sub">${sub}</span></span>${icon('arrow')}</button>`;
 }
 
@@ -704,7 +701,7 @@ function canShareFiles() {
   try { return !!navigator.canShare?.({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] }); } catch { return false; }
 }
 function backupDue() {
-  if (db.demo || !types.some(k => db[k].length)) return false;
+  if (!types.some(k => db[k].length) && !db.passwords.length) return false;
   if (!db.lastBackup) return true;
   return (Date.parse(date()) - Date.parse(db.lastBackup)) / 864e5 >= 7;
 }
@@ -751,7 +748,19 @@ function home() {
   const banner = backupDue()
     ? `<div class="demo warn"><span>${db.lastBackup ? `Последняя резервная копия — ${datefmt(db.lastBackup)}. Пора сделать новую.` : 'Резервной копии ещё не было. Данные хранятся только на этом устройстве.'}</span><button data-act="${canShareFiles() ? 'share' : 'export'}">Сделать копию</button></div>`
     : '';
-  return heading('Главная', db.demo ? 'Демонстрационные данные · очистка в настройках' : '') + banner + `<div class="home-flow">
+  const started = types.some(k => db[k].length);
+  const step = (attr, ic, t, sub) => `<button class="card sectioncard" ${attr}><span class="tileicon">${icon(ic)}</span><span class="body"><strong>${t}</strong><span class="sub">${sub}</span></span>${icon('arrow')}</button>`;
+  const welcome = started ? '' : `<section class="card"><div class="cardhead"><h2>Первые шаги</h2><span class="tag good">Начало работы</span></div>
+      <p style="margin-bottom:14px">Приложение пустое и готово к работе. Начните с этого — дальше всё заполняется по ходу дня.</p>
+      <div class="sectiongrid">
+        ${step('data-go="settings"', 'settings', 'Название точки и валюта', 'Сейчас: ' + esc(db.branch) + ' · ' + sym())}
+        ${step('data-add="finance"', 'wallet', 'Записать выручку', 'Касса за день или оплата заказа')}
+        ${step('data-add="suppliers"', 'users', 'Добавить поставщика', 'Телефон, Telegram, условия')}
+        ${step('data-add="stock"', 'box', 'Внести материалы', 'Остатки и минимум для заказа')}
+        ${step('data-go="calc"', 'calc', 'Проверить калькулятор', 'Цены бумаги и ставки')}
+        ${step('data-go="vault"', 'key', 'Сохранить пароли', 'Почта, CRM, Wi-Fi точки')}
+      </div></section>`;
+  return heading('Главная', '') + banner + `<div class="home-flow">${welcome}
     <div class="card stats home-stats">
       ${stat('Выручка за месяц', money(monthRevenue), 'trend', `${cap(fmtDate(m + '-01', { month: 'long', year: 'numeric' }))}<br>${compare(m)}`, true)}
       ${stat('Выручка за день', money(dayRevenue), 'check', fmtDate(today, { day: 'numeric', month: 'long' }))}
@@ -1016,6 +1025,7 @@ function calcClick(v) {
 /* ---------- Настройки и поиск ---------- */
 function settings() {
   const shareBtn = canShareFiles() ? `<button class="btn" data-act="share">${icon('share')} Поделиться копией</button> ` : '';
+  const snap = snapshot();
   const storageNote = persisted === true ? 'Браузер не будет очищать эти данные автоматически.' : persisted === false ? 'Браузер может очистить данные при нехватке места или долгом неиспользовании — делайте копии.' : '';
   return heading('Настройки', 'Управление рабочим пространством и данными.')
     + `<div class="sectiongrid" style="margin-bottom:15px">${[...types, 'calc', 'vault'].map(sectionCard).join('')}</div>
@@ -1025,13 +1035,15 @@ function settings() {
         <button class="btn primary" data-act="branch">Сохранить</button></div>
       <div class="card"><h2>Валюта</h2><p>Меняет только знак валюты — суммы не пересчитываются.</p>
         <div class="field"><label for="currency">Валюта</label><select id="currency">${Object.entries(CURRENCIES).map(([c, [s, n]]) => `<option value="${c}" ${db.currency === c ? 'selected' : ''}>${n} (${s})</option>`).join('')}</select></div></div>
-      <div class="card"><h2>Резервная копия и перенос</h2><p>Данные хранятся только в браузере этого устройства. Последняя копия: ${db.lastBackup ? datefmt(db.lastBackup) : 'ещё не делали'}.</p>
+      <div class="card"><h2>Резервная копия и перенос</h2><p>Данные хранятся только в браузере этого устройства. В копии пароли не зашифрованы — храните файл в надёжном месте. Последняя копия: ${db.lastBackup ? datefmt(db.lastBackup) : 'ещё не делали'}.</p>
         <button class="btn" data-act="export">${icon('download')} Экспорт JSON</button> ${shareBtn}<button class="btn" data-act="import">Импорт</button>
         <div class="notice">Перенос между устройствами: сделайте копию на одном устройстве (например, «Поделиться» → отправить себе), на другом выберите «Импорт» → «Объединить». Свежие правки сохраняются, удалённые записи не возвращаются.${storageNote ? '<br>' + storageNote : ''}</div></div>
       <div class="card"><h2>Установка PWA</h2><p>После размещения на HTTPS: на iPhone откройте приложение в Safari → Поделиться → На экран «Домой». На компьютере используйте меню установки в браузере.</p>
         <div class="notice">При первом запуске требуется интернет; после установки сервис-воркера основные функции доступны офлайн.</div></div>
-      <div class="card"><h2>Данные</h2><p>${db.demo ? 'Сейчас активен демонстрационный режим.' : 'Вы работаете со своими данными.'}</p>
-        <button class="btn danger" data-act="start">Очистить все данные</button> <button class="btn" data-act="demo">Загрузить демо</button></div>
+      <div class="card"><h2>Данные</h2><p>Очистка удаляет все записи, включая пароли. Название точки и валюта останутся.</p>
+        <button class="btn danger" data-act="start">Очистить все данные</button></div>
+      ${snap ? `<div class="card"><h2>Данные до обнуления</h2><p>При переходе на v1.0 старые записи (от ${datefmt(snap.at)}) сохранены отдельно. Если что-то из них нужно — скачайте файл и выберите «Импорт» → «Объединить».</p>
+        <button class="btn" data-act="snapget">${icon('download')} Скачать</button> <button class="btn danger" data-act="snapdel">Удалить навсегда</button></div>` : ''}
     </div>`;
 }
 const SEARCH_FIELDS = ['name', 'note', 'category', 'phone', 'tg', 'amount'];
@@ -1043,81 +1055,41 @@ function searchResults() {
 }
 
 /* ---------- Пароли и аккаунты ---------- */
-// Записи шифруются целиком: мастер-пароль → PBKDF2-SHA-256 → ключ AES-GCM-256 (Web Crypto).
-// В хранилище и в резервной копии лежит только шифротекст; открытые данные живут в памяти, пока раздел открыт.
-const VAULT_ITER = 600000;
-const VAULT_MIN = 10;               // минимальная длина мастер-пароля
-const VAULT_IDLE = 5 * 60 * 1000;   // автоблокировка без действий
-const hasCrypto = () => !!globalThis.crypto?.subtle && window.isSecureContext !== false;
-const b64 = buf => {
-  const u = new Uint8Array(buf);
-  let s = '';
-  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-  return btoa(s);
-};
-const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// Обычные записи без мастер-пароля: хранятся вместе с остальными данными и попадают в резервную копию.
 const vaultFields = [['service', 250], ['login', 250], ['password', 1000], ['url', 2000], ['note', 10000]];
+const vaultUI = { q: '', shown: new Set() };
 
-function normVaultItem(r) {
-  if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !ID_RE.test(r.id)) return null;
-  const out = { id: r.id };
-  for (const [n, max] of vaultFields) out[n] = String(r[n] ?? '').slice(0, max);
-  out.updatedAt = Number.isFinite(r.updatedAt) ? r.updatedAt : 0;
-  return out.service ? out : null;
-}
-async function deriveKey(pass, salt, iter) {
+// Перенос паролей из старых копий (v0.4), где раздел был зашифрован мастер-паролем
+const hasCrypto = () => !!globalThis.crypto?.subtle && window.isSecureContext !== false;
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function openLegacyVault(pass, v) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-}
-async function sealVault(key, meta, payload) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(payload)));
-  return { v: 1, salt: meta.salt, iter: meta.iter, iv: b64(iv), ct: b64(ct), updatedAt: Date.now() };
-}
-// Бросает ошибку, если мастер-пароль (ключ) не подходит
-async function openVault(key, v) {
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(v.salt), iterations: v.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(v.iv) }, key, unb64(v.ct));
   const x = JSON.parse(new TextDecoder().decode(plain));
-  const items = [], seen = new Set(), deleted = {};
-  for (const r of Array.isArray(x.items) ? x.items : []) { const n = normVaultItem(r); if (n && !seen.has(n.id)) { seen.add(n.id); items.push(n); } }
-  if (x.deleted && typeof x.deleted === 'object') for (const [k, t] of Object.entries(x.deleted)) if (ID_RE.test(k) && Number.isFinite(t)) deleted[k] = t;
-  return { items, deleted };
+  return (Array.isArray(x.items) ? x.items : []).map(r => normRecord('passwords', r)).filter(r => r && r.service);
 }
-const keyFor = (pass, v) => deriveKey(pass, unb64(v.salt), v.iter);
+let pendingLegacy = null;
+function legacyModal(v) {
+  pendingLegacy = v;
+  showModal(modalHeader('Пароли из старой копии') + `<form id="legacyform" autocomplete="off">
+    <p>В копии есть пароли из прошлой версии — они зашифрованы старым мастер-паролем. Введите его один раз, чтобы перенести их. Дальше мастер-пароль не нужен.</p>
+    <div class="field"><label for="lg-pass">Старый мастер-пароль</label><input id="lg-pass" name="lg-pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" required></div>
+    <div class="modalfoot"><button type="button" class="btn" data-act="close">Пропустить</button><button type="submit" class="btn primary">Перенести</button></div></form>`, '#lg-pass');
+}
+async function legacySubmit(f) {
+  const v = pendingLegacy;
+  if (!v) return closeModal();
+  if (!hasCrypto()) { notify('Перенос работает только по HTTPS — откройте установленное приложение'); return; }
+  let items;
+  try { items = await openLegacyVault(f.elements['lg-pass'].value, v); } catch { notify('Мастер-пароль не подходит'); return; }
+  const have = new Set(db.passwords.map(x => x.id));
+  let added = 0;
+  for (const r of items) if (!have.has(r.id)) { db.passwords.push(r); added++; }
+  closeModal();
+  commit(`Перенесено паролей: ${added}`);
+}
 
-let vault = { key: null, items: [], deleted: {}, q: '', shown: new Set(), timer: 0, busy: false }, pendingVault = null, vaultChain = Promise.resolve();
-function vaultTouch() {
-  if (!vault.key) return;
-  clearTimeout(vault.timer);
-  vault.timer = setTimeout(() => lockVault('Пароли заблокированы: 5 минут без действий'), VAULT_IDLE);
-}
-function lockVault(msg) {
-  const was = !!vault.key;
-  clearTimeout(vault.timer);
-  vault = { ...vault, key: null, items: [], deleted: {}, q: '', shown: new Set(), busy: false };
-  if (!was) return;
-  if ($('#modal [data-vault-modal]')) closeModal();
-  if ((page === 'vault' || page === 'settings') && !query.trim()) render();
-  if (msg) notify(msg);
-}
-function unlocked(key, data) {
-  vault.key = key; vault.items = data.items; vault.deleted = data.deleted; vault.shown = new Set();
-  vaultTouch();
-}
-// Шифрует текущие записи и сохраняет; операции выстраиваются в очередь, чтобы не перезаписать друг друга
-function persistVault(msg, action, key = vault.key, meta = db.vault) {
-  const payload = { items: vault.items, deleted: vault.deleted }, m = { salt: meta.salt, iter: meta.iter };
-  vaultChain = vaultChain.then(async () => {
-    const prev = db.vault;
-    db.vault = await sealVault(key, m, payload);
-    if (!commit(msg, action)) {
-      db.vault = prev;
-      try { if (prev && vault.key === key) unlocked(key, await openVault(key, prev)); else lockVault(); } catch { lockVault(); }
-      render();
-    }
-  }).catch(() => notify('Не удалось зашифровать пароли — изменения не сохранены'));
-  return vaultChain;
-}
 function safeUrl(v) {
   let s = String(v || '').trim();
   if (!s) return '';
@@ -1131,33 +1103,20 @@ function genPassword(len = 16) {
   return out.join('');
 }
 const vaultMatch = (x, q) => !q || [x.service, x.login, x.url, x.note].some(v => v.toLocaleLowerCase('ru').includes(q));
-const masterField = (idn, label, auto, hint = '') => `<div class="field"><label for="${idn}">${label}</label><input id="${idn}" name="${idn}" type="password" autocomplete="${auto}" autocapitalize="off" spellcheck="false" maxlength="500" required>${hint}</div>`;
 
 function vaultPage() {
-  const intro = 'Логины и пароли точки. Хранятся только на этом устройстве в зашифрованном виде.';
-  if (!hasCrypto()) return heading('Пароли', intro) + `<div class="card vaultbox"><h2>Раздел недоступен</h2><p style="margin-top:8px">Шифрование работает, только когда PrintOS открыт по HTTPS (или с localhost). Откройте установленное приложение или ссылку на GitHub Pages.</p></div>`;
-  if (!db.vault) return heading('Пароли', intro) + `<form class="card vaultbox" id="vaultsetup" autocomplete="off"><h2>Создайте мастер-пароль</h2>
-    <p style="margin-top:8px">Он шифрует все записи раздела. Не меньше ${VAULT_MIN} символов. Знать его должны только вы.</p>
-    ${masterField('vs-pass', 'Мастер-пароль', 'new-password')}${masterField('vs-pass2', 'Повторите мастер-пароль', 'new-password')}
-    <div class="notice" style="margin-bottom:6px">Если забыть мастер-пароль, записи восстановить нельзя — ни вам, ни разработчику. Запишите его в надёжном месте.</div>
-    <button class="btn primary" type="submit">${icon('lock')} Создать хранилище</button></form>`;
-  if (!vault.key) return heading('Пароли', intro) + `<form class="card vaultbox" id="vaultunlock" autocomplete="off"><h2>${icon('lock')} Раздел заблокирован</h2>
-    <p style="margin-top:8px">Введите мастер-пароль. Раздел сам закроется через 5 минут без действий или когда вы свернёте приложение.</p>
-    ${masterField('vu-pass', 'Мастер-пароль', 'current-password')}
-    <div class="btnrow" style="justify-content:space-between"><button class="btn primary" type="submit" ${vault.busy ? 'disabled' : ''}>${vault.busy ? 'Открываю…' : 'Открыть'}</button><button type="button" class="linkbtn" data-act="vaultreset">Забыли мастер-пароль?</button></div></form>`;
-  const extra = `<div class="headactions"><button class="btn" data-act="vaultlock">${icon('lock')} Заблокировать</button><button class="btn primary" data-act="vaultadd">${icon('plus')} Аккаунт</button></div>`;
+  const intro = 'Логины и пароли точки. Хранятся на этом устройстве и в резервной копии в открытом виде — не оставляйте PrintOS открытым на чужих устройствах.';
+  const extra = `<div class="headactions"><button class="btn primary" data-act="vaultadd">${icon('plus')} Аккаунт</button></div>`;
   return heading('Пароли', intro, extra)
-    + `<div class="vaulttools"><label class="search">${icon('search')}<input id="vaultsearch" type="search" placeholder="Поиск по сервису, логину, заметке" aria-label="Поиск по паролям" value="${esc(vault.q)}" autocomplete="off"></label><span class="sub" style="margin:0">Записей: ${vault.items.length}</span></div>
-    <div id="vaultlist">${vaultList()}</div>
-    <div class="card vaultbox" style="margin-top:15px"><h2>Мастер-пароль</h2><p style="margin-top:8px">Сменить его можно в любой момент — записи перешифруются. Резервная копия из настроек хранит пароли зашифрованными этим мастер-паролем.</p>
-      <button class="btn" data-act="vaultpass">${icon('key')} Сменить мастер-пароль</button></div>`;
+    + `<div class="vaulttools"><label class="search">${icon('search')}<input id="vaultsearch" type="search" placeholder="Поиск по сервису, логину, заметке" aria-label="Поиск по паролям" value="${esc(vaultUI.q)}" autocomplete="off"></label><span class="sub" style="margin:0">Записей: ${db.passwords.length}</span></div>
+    <div id="vaultlist">${vaultList()}</div>`;
 }
 function vaultList() {
-  const q = vault.q.toLocaleLowerCase('ru').trim();
-  const rows = vault.items.filter(x => vaultMatch(x, q)).sort((a, b) => a.service.localeCompare(b.service, 'ru'));
-  if (!rows.length) return `<div class="card">${empty(vault.items.length ? 'Ничего не найдено.' : 'Пока пусто. Нажмите «Аккаунт», чтобы добавить первый логин.')}</div>`;
+  const q = vaultUI.q.toLocaleLowerCase('ru').trim();
+  const rows = db.passwords.filter(x => vaultMatch(x, q)).sort((a, b) => a.service.localeCompare(b.service, 'ru'));
+  if (!rows.length) return `<div class="card">${empty(db.passwords.length ? 'Ничего не найдено.' : 'Пока пусто. Нажмите «Аккаунт», чтобы добавить первый логин.')}</div>`;
   return `<div class="recordgrid">${rows.map(x => {
-    const shown = vault.shown.has(x.id), link = safeUrl(x.url), rid = esc(x.id);
+    const shown = vaultUI.shown.has(x.id), link = safeUrl(x.url), rid = esc(x.id);
     return `<article class="card record">
       <div class="cardhead"><div class="tileicon">${icon('key')}</div>${link ? `<a class="tag" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Открыть сайт</a>` : ''}</div>
       <h2 class="entitytitle">${esc(x.service)}</h2>
@@ -1170,119 +1129,43 @@ function vaultList() {
 }
 
 function vaultEdit(rid) {
-  if (!vault.key) return;
-  const old = rid ? vault.items.find(x => x.id === rid) : null;
+  const old = rid ? db.passwords.find(x => x.id === rid) : null;
   if (rid && !old) return;
   const x = old || { service: '', login: '', password: '', url: '', note: '' };
-  showModal(modalHeader(`${old ? 'Редактировать' : 'Новый'} аккаунт`) + `<form id="vaultform" autocomplete="off" data-vault-modal>
+  showModal(modalHeader(`${old ? 'Редактировать' : 'Новый'} аккаунт`) + `<form id="vaultform" autocomplete="off">
     <div class="field"><label for="v-service">Сервис</label><input id="v-service" name="service" value="${esc(x.service)}" maxlength="250" required placeholder="Например: почта точки, CRM, Wi-Fi"></div>
     <div class="field"><label for="v-login">Логин / e-mail / телефон</label><input id="v-login" name="login" value="${esc(x.login)}" maxlength="250" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="field"><label for="v-password">Пароль</label><div class="pwfield"><input id="v-password" name="password" type="password" value="${esc(x.password)}" maxlength="1000" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button type="button" class="ibtn" data-act="vpwtoggle" aria-label="Показать пароль">${icon('eye')}</button><button type="button" class="ibtn" data-act="vpwgen" aria-label="Придумать надёжный пароль">${icon('dice')}</button></div></div>
     <div class="field"><label for="v-url">Ссылка</label><input id="v-url" name="url" value="${esc(x.url)}" maxlength="2000" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="site.ru"></div>
-    <div class="field"><label for="v-note">Заметка</label><textarea id="v-note" name="note" maxlength="10000" placeholder="Кому выдан доступ, ответ на секретный вопрос, PIN карты-ключа…">${esc(x.note)}</textarea></div>
+    <div class="field"><label for="v-note">Заметка</label><textarea id="v-note" name="note" maxlength="10000" placeholder="Кому выдан доступ, ответ на секретный вопрос…">${esc(x.note)}</textarea></div>
     <div class="modalfoot"><button type="button" class="btn" data-act="close">Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form>`, '#v-service');
   $('#vaultform').dataset.rid = old ? old.id : '';
 }
 function vaultSaveForm(f) {
-  if (!vault.key) return closeModal();
   const data = {};
   for (const [n, max] of vaultFields) data[n] = String(f.elements[n].value ?? '').slice(0, max);
   data.service = data.service.trim(); data.login = data.login.trim(); data.url = data.url.trim();
   if (!data.service) { notify('Укажите сервис'); return; }
-  const old = f.dataset.rid && vault.items.find(x => x.id === f.dataset.rid);
+  const old = f.dataset.rid && db.passwords.find(x => x.id === f.dataset.rid);
   if (old) Object.assign(old, data, { updatedAt: Date.now() });
-  else vault.items.push({ id: id(), ...data, updatedAt: Date.now() });
+  else db.passwords.push({ id: id(), ...data, updatedAt: Date.now() });
   closeModal();
-  persistVault('Аккаунт сохранён');
+  commit('Аккаунт сохранён');
 }
 function vaultRemove(rid) {
-  const i = vault.items.findIndex(x => x.id === rid);
+  const i = db.passwords.findIndex(x => x.id === rid);
   if (i < 0) return;
-  const key = vault.key, [rec] = vault.items.splice(i, 1);
-  vault.deleted[rid] = Date.now();
-  persistVault('Аккаунт удалён', {
+  const [rec] = db.passwords.splice(i, 1);
+  db.deleted[rid] = Date.now();
+  commit('Аккаунт удалён', {
     label: 'Отменить',
     fn: () => {
-      if (vault.key !== key || vault.items.some(x => x.id === rid)) return;
-      delete vault.deleted[rid];
-      vault.items.push({ ...rec, updatedAt: Date.now() });
-      persistVault('Аккаунт восстановлен');
+      if (db.passwords.some(x => x.id === rid)) return;
+      delete db.deleted[rid];
+      db.passwords.push({ ...rec, updatedAt: Date.now() });
+      commit('Аккаунт восстановлен');
     }
   });
-}
-async function vaultSetup(f) {
-  const p = f.elements['vs-pass'].value, p2 = f.elements['vs-pass2'].value;
-  if (p.length < VAULT_MIN) { notify(`Мастер-пароль должен быть не короче ${VAULT_MIN} символов`); return; }
-  if (p !== p2) { notify('Мастер-пароли не совпадают'); return; }
-  const meta = { salt: b64(crypto.getRandomValues(new Uint8Array(16))), iter: VAULT_ITER };
-  const key = await keyFor(p, meta);
-  unlocked(key, { items: [], deleted: {} });
-  await persistVault('Раздел создан. Запомните мастер-пароль — восстановить его нельзя', null, key, meta);
-}
-async function vaultUnlock(f) {
-  if (vault.busy || !db.vault) return;
-  const pass = f.elements['vu-pass'].value, v = db.vault;
-  vault.busy = true; render();
-  try {
-    const key = await keyFor(pass, v);
-    const data = await openVault(key, v);
-    vault.busy = false;
-    unlocked(key, data);
-    render();
-  } catch {
-    vault.busy = false; render();
-    $('#vu-pass')?.focus();
-    notify('Неверный мастер-пароль');
-  }
-}
-function vaultPassModal() {
-  showModal(modalHeader('Сменить мастер-пароль') + `<form id="vaultpass" autocomplete="off" data-vault-modal>
-    ${masterField('vp-old', 'Текущий мастер-пароль', 'current-password')}${masterField('vp-new', `Новый мастер-пароль (от ${VAULT_MIN} символов)`, 'new-password')}${masterField('vp-new2', 'Повторите новый', 'new-password')}
-    <div class="notice">Старые резервные копии останутся зашифрованы старым мастер-паролем. Сделайте новую копию после смены.</div>
-    <div class="modalfoot"><button type="button" class="btn" data-act="close">Отмена</button><button type="submit" class="btn primary">Сменить</button></div></form>`, '#vp-old');
-}
-async function vaultChangePass(f) {
-  const o = f.elements['vp-old'].value, p = f.elements['vp-new'].value, p2 = f.elements['vp-new2'].value;
-  if (p.length < VAULT_MIN) { notify(`Мастер-пароль должен быть не короче ${VAULT_MIN} символов`); return; }
-  if (p !== p2) { notify('Новые мастер-пароли не совпадают'); return; }
-  try { await openVault(await keyFor(o, db.vault), db.vault); } catch { notify('Текущий мастер-пароль неверный'); return; }
-  await vaultChain;
-  const meta = { salt: b64(crypto.getRandomValues(new Uint8Array(16))), iter: VAULT_ITER };
-  const key = await keyFor(p, meta);
-  closeModal();
-  vault.key = key;
-  vaultTouch();
-  await persistVault('Мастер-пароль изменён. Сделайте новую резервную копию', null, key, meta);
-}
-// Объединение паролей из импортированной копии с паролями этого устройства
-function vaultMergeModal(other) {
-  if (!hasCrypto()) { notify('Пароли из копии не объединены: откройте PrintOS по HTTPS и импортируйте копию ещё раз'); return; }
-  pendingVault = other;
-  showModal(modalHeader('Пароли из копии') + `<form id="vaultmerge" autocomplete="off" data-vault-modal>
-    <p>В копии тоже есть раздел «Пароли». Чтобы объединить его с паролями этого устройства, нужен мастер-пароль.</p>
-    ${vault.key ? '' : masterField('vm-pass', 'Мастер-пароль этого устройства', 'current-password')}
-    <div class="field"><label for="vm-other">Мастер-пароль копии, если он другой</label><input id="vm-other" name="vm-other" type="password" autocomplete="off" maxlength="500"></div>
-    <div class="notice">Если пропустить, на устройстве останутся только его собственные пароли.</div>
-    <div class="modalfoot"><button type="button" class="btn" data-act="close">Пропустить</button><button type="submit" class="btn primary">Объединить</button></div></form>`, vault.key ? '#vm-other' : '#vm-pass');
-}
-async function vaultMerge(f) {
-  const other = pendingVault;
-  if (!other || !db.vault) return closeModal();
-  const p = f.elements['vm-pass']?.value || '', po = f.elements['vm-other'].value || p;
-  let key = vault.key, mine;
-  try {
-    if (!key) key = await keyFor(p, db.vault);
-    mine = await openVault(key, db.vault);
-  } catch { notify('Мастер-пароль этого устройства неверный'); return; }
-  let theirs;
-  try { theirs = await openVault(await keyFor(po, other), other); } catch { notify('Мастер-пароль копии не подходит'); return; }
-  const del = { ...mine.deleted };
-  for (const [k, t] of Object.entries(theirs.deleted)) del[k] = Math.max(del[k] || 0, t);
-  const map = new Map();
-  for (const r of [...mine.items, ...theirs.items]) { const cur = map.get(r.id); if (!cur || r.updatedAt > cur.updatedAt) map.set(r.id, r); }
-  closeModal();
-  unlocked(key, { items: [...map.values()].filter(r => !(del[r.id] >= r.updatedAt)), deleted: del });
-  await persistVault('Пароли объединены');
 }
 
 function render() {
@@ -1314,7 +1197,7 @@ function closeModal() {
   document.body.style.overflow = '';
   $('.shell').inert = false;
   $('#mobilebar').inert = false;
-  pendingImport = null; pendingVault = null;
+  pendingImport = null; pendingLegacy = null;
   $('#modal').innerHTML = ''; // в окне мог быть открытый пароль
   if (lastFocus?.isConnected) lastFocus.focus();
 }
@@ -1323,7 +1206,7 @@ function modalHeader(t) {
 }
 function quick() {
   if (!query.trim() && types.includes(page)) return edit(page);
-  if (!query.trim() && page === 'vault' && vault.key) return vaultEdit();
+  if (!query.trim() && page === 'vault') return vaultEdit();
   showModal(modalHeader('Быстрая запись') + `<p style="margin-bottom:14px">Что хотите добавить?</p><div class="searchresults">${types.map(k => `<button class="card sectioncard" data-add="${k}"><span class="tileicon">${icon(modules[k][1])}</span><span class="body"><strong>${modules[k][0]}</strong></span>${icon('arrow')}</button>`).join('')}</div>`);
 }
 
@@ -1438,7 +1321,7 @@ $('#importfile').onchange = async e => {
   let x = null;
   try { x = normalize(JSON.parse(await f.text())); } catch {}
   if (!x) { notify('Некорректный файл резервной копии'); return; }
-  const summary = types.map(k => `${modules[k][0].toLowerCase()}: ${x[k].length}`).join(', ') + `, пароли: ${x.vault ? 'есть (зашифрованы)' : 'нет'}`;
+  const summary = types.map(k => `${modules[k][0].toLowerCase()}: ${x[k].length}`).join(', ') + `, пароли: ${x.passwords.length + (x.legacyVault ? ' + старые зашифрованные' : '')}`;
   showModal(modalHeader('Импорт резервной копии') + `<p>В файле — ${esc(summary)}.</p>
     <p style="margin-top:10px"><strong>Объединить</strong> — добавить записи из файла к текущим; при совпадении остаётся более свежая версия. Подходит для переноса между устройствами.</p>
     <p style="margin-top:8px"><strong>Заменить</strong> — удалить текущие записи и оставить только данные из файла.</p>
@@ -1449,15 +1332,15 @@ function applyImport(mode) {
   const x = pendingImport;
   if (!x) return;
   const next = mode === 'merge' ? merge(db, x) : x;
-  const otherVault = mode === 'merge' && db.vault && x.vault && db.vault.ct !== x.vault.ct ? x.vault : null;
+  const legacy = x.legacyVault;
+  if (next === x) delete next.legacyVault;
   closeModal();
   const prev = db;
   db = next;
   if (!save()) { db = prev; render(); return; }
-  if (mode === 'replace' || !prev.vault) lockVault();
   go('home');
   notify(mode === 'merge' ? 'Данные объединены' : 'Данные восстановлены');
-  if (otherVault) vaultMergeModal(otherVault);
+  if (legacy) legacyModal(legacy);
 }
 
 /* ---------- События ---------- */
@@ -1471,19 +1354,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal
 document.addEventListener('submit', e => {
   const f = e.target;
   if (f.id === 'calcform') e.preventDefault();
-  const handler = { vaultsetup: vaultSetup, vaultunlock: vaultUnlock, vaultform: vaultSaveForm, vaultpass: vaultChangePass, vaultmerge: vaultMerge }[f.id];
+  const handler = { vaultform: vaultSaveForm, legacyform: legacySubmit }[f.id];
   if (!handler) return;
   e.preventDefault();
   Promise.resolve(handler(f)).catch(() => notify('Не получилось — попробуйте ещё раз'));
 });
 document.addEventListener('input', e => {
   if (e.target.closest('#calcform')) readCalc(e.target);
-  if (e.target.id === 'vaultsearch') { vault.q = e.target.value; $('#vaultlist').innerHTML = vaultList(); }
+  if (e.target.id === 'vaultsearch') { vaultUI.q = e.target.value; $('#vaultlist').innerHTML = vaultList(); }
 });
-// Пароли: любое действие продлевает время до автоблокировки; при сворачивании раздел закрывается сразу
-['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, vaultTouch, { passive: true }));
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') lockVault(); });
-window.addEventListener('pagehide', () => lockVault());
+// При сворачивании приложения показанные пароли снова скрываются
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && vaultUI.shown.size) { vaultUI.shown.clear(); if (page === 'vault' && !query.trim()) render(); } });
 document.addEventListener('change', e => {
   if (e.target.id === 'month') { month = e.target.value; render(); }
   if (e.target.id === 'currency' && CURRENCIES[e.target.value]) { db.currency = e.target.value; commit('Валюта изменена'); }
@@ -1507,21 +1388,14 @@ document.addEventListener('click', e => {
   if (d.calc) calcClick(d.calc);
   if (d.vedit) vaultEdit(d.vedit);
   if (d.vdelete) vaultRemove(d.vdelete);
-  if (d.vshow) { vault.shown.has(d.vshow) ? vault.shown.delete(d.vshow) : vault.shown.add(d.vshow); $('#vaultlist').innerHTML = vaultList(); $(`[data-vshow="${CSS.escape(d.vshow)}"]`)?.focus(); }
+  if (d.vshow) { vaultUI.shown.has(d.vshow) ? vaultUI.shown.delete(d.vshow) : vaultUI.shown.add(d.vshow); $('#vaultlist').innerHTML = vaultList(); $(`[data-vshow="${CSS.escape(d.vshow)}"]`)?.focus(); }
   if (d.vcopy) {
-    const [field, rid] = d.vcopy.split(':'), x = vault.items.find(v => v.id === rid);
+    const [field, rid] = d.vcopy.split(':'), x = db.passwords.find(v => v.id === rid);
     if (x && (field === 'login' || field === 'password')) copyText(x[field], field === 'login' ? 'Логин скопирован' : 'Пароль скопирован');
   }
   switch (d.act) {
     case 'close': closeModal(); break;
-    case 'vaultlock': lockVault('Пароли заблокированы'); break;
     case 'vaultadd': vaultEdit(); break;
-    case 'vaultpass': vaultPassModal(); break;
-    case 'vaultreset':
-      if (confirm('Удалить все сохранённые пароли без возможности восстановления? Остальные данные PrintOS не пострадают. Если у вас есть резервная копия и вы вспомните мастер-пароль, пароли можно будет вернуть импортом.')) {
-        db.vault = null; lockVault(); commit('Раздел «Пароли» очищен');
-      }
-      break;
     case 'vpwtoggle': { const i = $('#v-password'); if (i) { const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.innerHTML = icon(show ? 'eyeoff' : 'eye'); b.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль'); } break; }
     case 'vpwgen': { const i = $('#v-password'); if (i) { i.value = genPassword(); i.type = 'text'; notify('Пароль придуман — не забудьте сохранить'); } break; }
     case 'branch': { const s = $('#branch').value.trim(); if (s) { db.branch = s.slice(0, 120); commit('Название сохранено'); } break; }
@@ -1538,10 +1412,11 @@ document.addEventListener('click', e => {
       if (confirm('Очистить все записи, включая раздел «Пароли», и начать с нуля? Сначала лучше сделать резервную копию.')) {
         const { branch, currency } = db;
         db = { ...fresh(), branch, currency };
-        lockVault(); save(); go('home');
+        save(); go('home');
       }
       break;
-    case 'demo': if (confirm('Заменить текущие записи демонстрационными?')) { const { currency, vault: v } = db; db = { ...demo(), currency, vault: v }; save(); go('home'); } break;
+    case 'snapget': downloadSnapshot(); break;
+    case 'snapdel': if (confirm('Удалить старые данные до обнуления без возможности восстановления?')) { localStorage.removeItem(SNAP_KEY); render(); notify('Старые данные удалены'); } break;
     case 'export': exportData(); break;
     case 'share': shareData(); break;
     case 'import': $('#importfile').click(); break;
@@ -1558,18 +1433,8 @@ document.addEventListener('click', e => {
 
 // Изменения из другой вкладки
 window.addEventListener('storage', e => {
-  if (e.key === VAULT_KEY) {
-    let v = null;
-    try { v = e.newValue === null ? null : normVault(JSON.parse(e.newValue)); } catch {}
-    if (e.newValue !== null && !v) return;
-    db.vault = v;
-    if (!vault.key) { if (page === 'vault' || page === 'settings') render(); return; }
-    const key = vault.key;
-    (v ? openVault(key, v) : Promise.reject()).then(data => { if (vault.key === key) { unlocked(key, data); if (page === 'vault' && !query.trim()) render(); } }, () => lockVault());
-    return;
-  }
   if (e.key !== KEY || e.newValue === null) return;
-  try { const n = normalize(JSON.parse(e.newValue)); if (n) { n.vault = db.vault; db = n; render(); notify('Данные обновлены в другой вкладке'); } } catch {}
+  try { const n = normalize(JSON.parse(e.newValue)); if (n) { delete n.legacyVault; db = n; render(); notify('Данные обновлены в другой вкладке'); } } catch {}
 });
 
 // Смена дня: обновляем экран, а «текущий» месяц в финансах переключаем на новый
