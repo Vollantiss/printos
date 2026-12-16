@@ -1443,7 +1443,7 @@ document.addEventListener('click', e => {
     const x = db.tasks.find(t => t.id === d.done);
     if (x) { x.status = x.status === 'done' ? 'open' : 'done'; touch(x); commit(x.status === 'done' ? 'Задача выполнена' : 'Задача возвращена в работу'); }
   }
-  if (d.filter) { filter = d.filter; render(); }
+  if (d.filter) { filter = d.filter; render(); $('.filterbar .active')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }
   if (d.calc) calcClick(d.calc);
   if (d.vedit) vaultEdit(d.vedit);
   if (d.vdelete) vaultRemove(d.vdelete);
