@@ -825,6 +825,203 @@ function home() {
   </div>`;
 }
 
+/* ---------- Недельная касса Excel (.xlsx) ---------- */
+// Читаем только XML книги, без внешних запросов и выполнения формул.
+async function excelArchive(file) {
+  if (file.size > 16 * 1024 * 1024) throw Error('Выберите книгу до 16 МБ.');
+  const bytes = new Uint8Array(await file.arrayBuffer()), view = new DataView(bytes.buffer);
+  const word = p => view.getUint16(p, true), dword = p => view.getUint32(p, true);
+  const decoder = new TextDecoder(), files = new Map();
+  let end = bytes.length - 22;
+  while (end >= Math.max(0, bytes.length - 65557) && dword(end) !== 0x06054b50) end--;
+  if (end < 0 || dword(end) !== 0x06054b50) throw Error('Нужна книга Excel .xlsx без пароля.');
+  let pos = dword(end + 16), budget = 32 * 1024 * 1024;
+  for (let i = 0; i < word(end + 10); i++) {
+    if (dword(pos) !== 0x02014b50) throw Error('Повреждён архив Excel.');
+    const len = word(pos + 28);
+    files.set(decoder.decode(bytes.subarray(pos + 46, pos + 46 + len)), pos);
+    pos += 46 + len + word(pos + 30) + word(pos + 32);
+  }
+  return async (path, optional = false) => {
+    const p = files.get(path);
+    if (p == null && optional) return null;
+    if (p == null) throw Error('Не хватает данных книги. Пересохраните её в Excel.');
+    const local = dword(p + 42), method = word(p + 10), size = dword(p + 24);
+    const start = local + 30 + word(local + 26) + word(local + 28);
+    const part = bytes.subarray(start, start + dword(p + 20));
+    if (size > budget || ![0, 8].includes(method)) throw Error('Слишком большая книга или неподдерживаемое сжатие.');
+    budget -= size;
+    let data = part;
+    if (method === 8) {
+      const reader = new Blob([part]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+      data = new Uint8Array(size);
+      let offset = 0;
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        data.set(value, offset);
+        offset += value.length;
+      }
+      if (offset !== size) throw Error('Повреждён файл Excel.');
+    }
+    const xml = decoder.decode(data);
+    if (/<!DOCTYPE/i.test(xml)) throw Error('Неподдерживаемый XML.');
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.querySelector('parsererror')) throw Error('Ошибка чтения Excel.');
+    return doc;
+  };
+}
+function excelDate(value, epoch1904) {
+  let s = String(value ?? '').trim();
+  if (/^\d{4,5}(?:\.\d+)?$/.test(s)) {
+    const serial = Math.floor(Number(s));
+    s = new Date((serial - (epoch1904 ? 24107 : 25569)) * 86400000).toISOString().slice(0, 10);
+  }
+  const m = s.match(/^(\d\d?)[.\/-](\d\d?)[.\/-](\d{4})$/);
+  if (m) s = m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  s = s.split('T')[0];
+  if (isDate(s) && s >= '1990-01-01' && s < '2100' && Number.isFinite(Date.parse(s)) && new Date(s+'T00:00Z').toISOString().startsWith(s)) return s;
+}
+function excelTotal(value, day) {
+  const s = String(value ?? '').replace(/\s/g, '').replace(/(₽|руб\.?)$/i, '').replace(',', '.');
+  const n = Number(s);
+  if (!s || !Number.isFinite(n) || n < 0 || n > 1e12)
+    throw Error(day + ' — проверьте суммы и пересохраните книгу в Excel с пересчётом формул.');
+  return round2(n);
+}
+async function excelDays(file) {
+  const read = await excelArchive(file);
+  const book = await read('xl/workbook.xml'), rels = await read('xl/_rels/workbook.xml.rels');
+  const epoch = /^(1|true)$/.test(book.querySelector('workbookPr')?.getAttribute('date1904'));
+  const rich = node => Array.from(node.querySelectorAll('t'), t => t.textContent).join('');
+  const strings = Array.from((await read('xl/sharedStrings.xml', true))?.querySelectorAll('si') || [], rich);
+  const days = new Map();
+  let emptyDays = 0;
+  const label = v => String(v ?? '').toLowerCase().replace(/[\s:]+/g, '');
+  for (const sheet of book.querySelectorAll('sheet')) {
+    if (['hidden','veryHidden'].includes(sheet.getAttribute('state'))) continue;
+    const rel = Array.from(rels.querySelectorAll('Relationship')).find(r => r.getAttribute('Id') === sheet.getAttribute('r:id'));
+    if (!rel) throw Error('Не удалось найти лист Excel.');
+    if (!rel.getAttribute('Type')?.endsWith('/worksheet')) continue;
+    const path = new URL(rel.getAttribute('Target'), 'https://local.invalid/xl/').pathname.slice(1);
+    const doc = await read(path);
+    const rows = Array.from(doc.querySelectorAll('sheetData > row'), row => {
+      const cells = new Map();
+      for (const c of row.querySelectorAll('c')) {
+        const letters = c.getAttribute('r')?.match(/^[A-Z]+/)?.[0];
+        if (!letters) continue;
+        const col = [...letters].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+        const t = c.getAttribute('t'), v = c.querySelector('v')?.textContent;
+        cells.set(col, t === 's' ? strings[v] : t === 'inlineStr' ? rich(c) : v);
+      }
+      return cells;
+    });
+    // В каждом блоке дата и «Итого» находятся в одной колонке.
+    for (const [i, row] of rows.entries()) for (const [col, title] of row) {
+      if (label(title) !== 'всегопоступило') continue;
+      const left = col - 5;
+      const day = excelDate(rows[i-1]?.get(left), epoch) || excelDate(row.get(left), epoch);
+      if (!day) throw Error('Лист «' + sheet.getAttribute('name') + '» — проверьте дату над таблицей.');
+      let income, expense;
+      for (let j = i + 1; j < rows.length; j++) {
+        const key = label(rows[j].get(left));
+        if (label(rows[j].get(col)) === 'всегопоступило') break;
+        if (key === 'итого') income = excelTotal(rows[j].get(col), day);
+        if (key === 'итогорасходов') {
+          expense = excelTotal(rows[j].get(col), day);
+          break;
+        }
+      }
+      if (income == null || expense == null) throw Error(day + ' — не найдены обе строки итогов.');
+      if (!income && !expense) { emptyDays++; continue; }
+      if (days.has(day)) throw Error(day + ' встречается дважды. Проверьте даты в книге.');
+      days.set(day, {day, income, expense});
+    }
+  }
+  if (!days.size) throw Error(emptyDays ? 'Все итоги равны нулю.' : 'Не найден столбец «Всего поступило». Проверьте шаблон.');
+  return {days: [...days.values()].sort((a,b) => a.day.localeCompare(b.day)), emptyDays};
+}
+
+const excelId = (day, type) => 'xlsx-' + day + '-' + type;
+function chooseExcel() {
+  showModal(modalHeader('Импорт из Excel') + `
+    <p>Выберите недельную таблицу .xlsx. По каждому дню загрузятся «Итого» и «Итого расходов».</p>
+    <p class="sub">Файл обрабатывается на устройстве. Перед сохранением можно выбрать дни.</p>
+    <input type="file" id="cashbook" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Недельная таблица Excel">
+    <p role="status" id="excelStatus"></p>`);
+  const input = $('#cashbook'), status = $('#excelStatus');
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    input.disabled = true;
+    status.textContent = 'Читаем книгу…';
+    try {
+      if (!/\.xlsx$/i.test(file.name)) throw Error('Выберите сам файл .xlsx. Ярлык .lnk не содержит таблицу.');
+      const result = await excelDays(file);
+      if (input.isConnected) previewExcel(result);
+    } catch (e) {
+      status.textContent = e.constructor === Error ? e.message : 'Не удалось прочитать .xlsx. Пересохраните книгу в Excel и попробуйте снова.';
+      input.disabled = false;
+      input.value = '';
+    }
+  };
+}
+function previewExcel({days, emptyDays}) {
+  const before = JSON.stringify(db.finance);
+  const existing = new Map(db.finance.map(x => [x.id, x]));
+  const manual = new Set(db.finance.filter(x => x.id !== excelId(x.date, x.type)).map(x => x.date));
+  const kinds = ['income','expense'];
+  const list = days.map(({day, income, expense}, i) => {
+    const [a,b] = kinds.map(k => existing.get(excelId(day,k)));
+    const same = (a?.amount ?? 0) === income && (b?.amount ?? 0) === expense;
+    const note = same ? 'Уже загружено' : a || b ? 'Обновить итоги Excel' : 'Новый день';
+    return `<label class="check" style="border-bottom:1px solid var(--line);padding:12px 0">
+      <input type="checkbox" value="${i}" ${same ? 'disabled' : manual.has(day) ? '' : 'checked'}>
+      <span style="flex:1"><strong>${datefmt(day)}</strong>
+        <span class="sub">${note}</span><br>
+        <span class="positive">+${money(income)}</span> · <span class="negative">−${money(expense)}</span>
+        ${manual.has(day) ? '<br><span class="sub">Есть ручные записи. Их суммы прибавятся к итогам.</span>' : ''}
+      </span></label>`;
+  }).join('');
+  showModal(modalHeader('Итоги по дням') + `
+    <p class="sub">Выручка и расходы за выбранные дни заменят прежние итоги Excel. Ручные записи сохранятся.${emptyDays ? ' Пропущено дней с нулевыми итогами: ' + emptyDays : ''}</p>
+    <div id="excelDays">${list}</div><p id="excelSum" aria-live="polite"></p>
+    <div class="btnrow"><button class="btn" data-act="excel">Другой файл</button>
+    <button class="btn primary" id="applyExcel">Загрузить</button></div>`);
+  const selected = () => Array.from(document.querySelectorAll('#excelDays input:checked'), el => days[el.value]);
+  const btn = $('#applyExcel');
+  function refresh() {
+    const rows = selected();
+    btn.disabled = !rows.length;
+    const sum = key => money(rows.reduce((n,r) => n + r[key], 0));
+    $('#excelSum').textContent = 'Дней: ' + rows.length + ' · Выручка ' + sum('income') + ' · Расходы ' + sum('expense');
+  }
+  $('#excelDays').onchange = refresh;
+  refresh();
+  btn.onclick = () => {
+    if (JSON.stringify(db.finance) !== before) return previewExcel({days, emptyDays});
+    const rows = selected();
+    if (!rows.length) return;
+    const replaced = new Set(), added = [];
+    for (const row of rows) for (const type of kinds) {
+      const id = excelId(row.day, type);
+      replaced.add(id);
+      if (row[type]) added.push(touch({id, date: row.day, type, amount: row[type], method: '',
+        category: type === 'income' ? 'Выручка' : 'Расходы', note: 'Excel · итог за день'}));
+    }
+    const next = added.concat(db.finance.filter(x => !replaced.has(x.id)));
+    if (next.length > 50000) { notify('Слишком много операций. Импорт отменён.'); return; }
+    const old = db.finance;
+    db.finance = next;
+    if (!save()) { db.finance = old; render(); return; }
+    month = rows[rows.length - 1].day.slice(0,7);
+    filter = 'all';
+    closeModal();
+    render();
+    notify('Загружено дней: ' + rows.length);
+  };
+}
+
 function finance() {
   const rows = db.finance.filter(x => x.date.startsWith(month) && (filter === 'all' || x.type === filter)).sort((a, b) => b.date.localeCompare(a.date));
   const monthRows = db.finance.filter(x => x.date.startsWith(month));
@@ -833,7 +1030,7 @@ function finance() {
   const byMethod = [...METHODS.slice(1), METHODS[0]]
     .map(([v, l]) => [l, monthRows.filter(x => x.type === 'income' && x.method === v).reduce((s, x) => s + x.amount, 0)])
     .filter(([, v]) => v > 0);
-  const extra = `<div class="headactions">${monthpick()}<button class="btn" data-act="csv">${icon('file')} CSV</button></div>`;
+  const extra = `<div class="headactions">${monthpick()}<button class="btn" data-act="excel">${icon('file')} Импорт Excel</button><button class="btn" data-act="csv">${icon('file')} CSV</button></div>`;
   return heading('Финансы', 'Учёт выручки и расходов.', extra)
     + `<div class="stats">${stat('Выручка за месяц', money(income), 'trend', compare(month), true)}${stat('Расходы', money(expense), 'down', 'За выбранный месяц')}${stat('Доходы − расходы', money(income - expense), 'wallet', 'Не бухгалтерская прибыль')}${stat('Выручка сегодня', money(incomeBetween(date(), date())), 'check', 'За текущий день')}</div>`
     + (byMethod.length ? `<div class="card methods"><span class="sub" style="margin:0">Выручка по способам оплаты:</span>${byMethod.map(([l, v]) => `<span><strong>${money(v)}</strong> <span class="sub">${l}</span></span>`).join('')}</div>` : '')
@@ -1320,6 +1517,9 @@ function edit(k, rid, preset = {}) {
     if (k === 'finance' && !data.category) { notify('Укажите категорию'); return; }
     if (old) {
       const before = old.qty;
+      // После переноса на другой день операция больше не относится к исходному итогу.
+      if (k === 'finance' && old.id === excelId(old.date, old.type) &&
+          (old.date !== data.date || old.type !== data.type)) old.id = id();
       Object.assign(old, data);
       touch(old);
       if (k === 'stock') logStock(old, old.qty - before, 'Правка');
@@ -1497,6 +1697,7 @@ document.addEventListener('click', e => {
     case 'import': $('#importfile').click(); break;
     case 'import-merge': applyImport('merge'); break;
     case 'import-replace': if (confirm('Удалить текущие записи, включая раздел «Пароли», и заменить данными из файла?')) applyImport('replace'); break;
+    case 'excel': chooseExcel(); break;
     case 'csv': exportCsv(); break;
     case 'order': orderModal(); break;
     case 'logtoggle': showAllLog = !showAllLog; render(); break;
